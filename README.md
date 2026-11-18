@@ -42,7 +42,9 @@ Bốn tab: 25 quy luật thực tế so với ngẫu nhiên, tần suất 55 con
 50/100/200 kỳ, bảng 200 kỳ lọc theo con số, và bộ số đề xuất kèm backtest.
 
 Một routine cloud (`trig_01MyYff3GB5SqeppDvaXuXBp`) chạy 20:00 giờ Việt Nam các
-ngày Thứ Ba, Thứ Năm, Thứ Bảy để tự làm mới dashboard sau mỗi kỳ quay.
+ngày Thứ Ba, Thứ Năm, Thứ Bảy để tự làm mới dashboard sau mỗi kỳ quay. Routine
+clone repo này rồi chạy `refresh_655.py` trong checkout, nên push lên `main` là
+lần chạy kế tiếp dùng ngay bản mới.
 
 ## Phương pháp, gọn
 

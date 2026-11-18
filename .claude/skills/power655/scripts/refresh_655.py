@@ -31,7 +31,15 @@ BALL_RE = re.compile(r'class="bong_tron[^"]*">\s*(\d{1,2})\s*</span>')
 
 
 # ---------------------------------------------------------------- buoc 1: tai
-def post(url, method, body, tries=4):
+def post(url, method, body, tries=3):
+    """Mot POST ajaxpro.
+
+    Phan biet hai loai that bai, vi cach xu ly khac nhau han:
+    - HTTPError (429, 500...) la loi tam thoi cua server -> doi roi thu lai.
+    - URLError (DNS, refused, timeout) nghia la khong ra duoc Internet ->
+      thu lai chi keo dai vo ich. Moi truong cloud chan egress se bi ket o
+      day, nen dung ngay va noi ro ly do.
+    """
     data = json.dumps(body).encode('utf-8')
     last = None
     for i in range(tries):
@@ -41,11 +49,21 @@ def post(url, method, body, tries=4):
         req.add_header('User-Agent', UA)
         req.add_header('Referer', REFERER)
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=45) as r:
                 return json.loads(r.read().decode('utf-8'))
+        except urllib.error.HTTPError as e:
+            last = 'HTTP %s' % e.code
+            if i + 1 < tries:
+                time.sleep(8 * (i + 1))
+        except urllib.error.URLError as e:
+            raise RuntimeError(
+                'Khong ket noi duoc tới %s (%s). Moi truong nay co the chan '
+                'ket noi ra Internet; script dung lai thay vi thu lai vo ich.'
+                % (HOST, e.reason)) from e
         except Exception as e:                      # noqa: BLE001
             last = e
-            time.sleep(10 * (i + 1))
+            if i + 1 < tries:
+                time.sleep(8 * (i + 1))
     raise RuntimeError('POST %s that bai sau %d lan: %s' % (method, tries, last))
 
 

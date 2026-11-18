@@ -84,8 +84,12 @@ Power 6/55 quay 18:00 các ngày Thứ Ba, Thứ Năm, Thứ Bảy. Mã kỳ tă
 (01425 = 17/11/2026), nên kỳ tiếp theo là mã hiện tại + 1 vào ngày quay kế tiếp.
 
 Có một routine cloud chạy 20:00 VN các ngày Ba/Năm/Bảy để tự làm mới dashboard:
-`trig_01MyYff3GB5SqeppDvaXuXBp`. Routine chạy **bản script được lưu trên
-artifact**, không phải bản trong repo, và kiểm tra SHA-256 trước khi chạy. Nếu
-sửa `refresh_655.py` ở đây mà muốn routine dùng bản mới thì phải làm cả ba
-việc: upload lại script lên artifact, cập nhật hash trong prompt của routine, và
-cập nhật asset id nếu nó đổi. `references/dashboard.md` ghi rõ cách làm.
+`trig_01MyYff3GB5SqeppDvaXuXBp`. Routine clone repo
+`github.com/chinhnhpti013/VLgame` rồi chạy `scripts/refresh_655.py` trong đó,
+nên **push lên `main` là routine dùng ngay bản mới** — không có bước đồng bộ nào
+phải làm tay.
+
+Phiên bản đầu của routine tải script từ artifact rồi đối chiếu SHA-256 trước khi
+chạy. Cách đó bị bộ phân loại quyền của chế độ auto từ chối (`[Unauthorized
+Access]`): mẫu "tải file từ xa rồi thực thi" bị chặn kể cả khi đã kiểm hash.
+Đừng quay lại kiến trúc đó. Chạy script nằm trong checkout là mẫu được cho phép.

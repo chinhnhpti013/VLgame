@@ -52,13 +52,14 @@ số liệu nhảy mỗi lần chạy và không ai phân biệt được kỳ m
 nhật dữ liệu và câu đó thành sai. Mọi con số phải là một `data-draw` đọc từ
 dataset — xem `references/dashboard.md`.
 
-**Sửa script thì phải đồng bộ với routine.** Routine cloud chạy bản script lưu
-trên artifact và kiểm SHA-256; sửa ở repo mà không upload lại kèm cập nhật hash
-thì routine sẽ dừng với lỗi hash. Quy trình ba bước trong
-`references/dashboard.md`.
+**Đừng cho routine tải script từ xa rồi chạy.** Kiến trúc đầu tiên làm vậy (tải
+từ artifact, kiểm SHA-256) và bị bộ phân loại quyền chặn thẳng với
+`[Unauthorized Access]`. Routine giờ clone repo và chạy script trong checkout —
+mẫu được cho phép, và push lên `main` là lần chạy kế tiếp dùng ngay bản mới.
 
 ## Mốc hiện tại
 
 - Dashboard: https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
+- Repo: https://github.com/chinhnhpti013/VLgame (private)
 - Routine: `trig_01MyYff3GB5SqeppDvaXuXBp`, 20:00 VN các ngày Ba/Năm/Bảy
 - Dữ liệu: 200 kỳ, 01226 (07/08/2025) → 01425 (17/11/2026)

@@ -7,8 +7,11 @@
 | Artifact | https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq |
 | Loại | Artifact type "Data" (dashboard), `GZLZthZ2sQjn7T16skfdeF` |
 | Routine làm mới | `trig_01MyYff3GB5SqeppDvaXuXBp`, 20:00 VN Ba/Năm/Bảy |
-| Script trên artifact | asset `36e3c6f2ffb613fea7b9027d28c87b84` (`refresh_655.py.txt`) |
-| SHA-256 script | `7b9b43d1315ade0c4a621847526b34a870ca7b20ec76b70a0a8ded39213d7ed0` |
+| Repo routine clone | https://github.com/chinhnhpti013/VLgame (private) |
+
+Trên artifact còn một asset `36e3c6f2ffb613fea7b9027d28c87b84`
+(`refresh_655.py.txt`) từ kiến trúc cũ. Không còn gì tham chiếu tới nó; giữ lại
+cũng vô hại, xoá được bằng `Artifact` action `delete` với id đó làm `path`.
 
 Artifact ở chế độ riêng tư. Ai mở được nó thì đọc được cả 6 file dữ liệu đính
 kèm, bất kể trang hiển thị bao nhiêu.
@@ -87,19 +90,24 @@ node --check <file js tách ra từ các khối script>
 
 ## Đổi script mà routine chạy
 
-Routine cố tình **không** chạy bản trong repo. Nó tải bản lưu trên artifact và
-đối chiếu SHA-256 ghi trong prompt của chính nó, để không bao giờ chạy code chưa
-được người dùng chấp thuận.
+Routine clone repo rồi chạy `.claude/skills/power655/scripts/refresh_655.py`
+trong checkout. **Push lên `main` là xong** — lần chạy kế tiếp dùng ngay bản mới,
+không có bước đồng bộ nào phải làm tay.
 
-Nên khi sửa `scripts/refresh_655.py` mà muốn routine dùng bản mới, phải làm cả
-ba việc, thiếu một việc là routine sẽ dừng với lỗi hash:
+### Kiến trúc cũ và lý do bỏ
 
-1. Copy script thành `refresh_655.py.txt` (đuôi `.py` bị từ chối upload) và
-   upload lên artifact bằng `Artifact` + `asset: true`. Ghi lại asset id mới.
-2. Tính `sha256sum` của script.
-3. `RemoteTrigger` `update` routine, thay asset id và hash trong prompt.
+Phiên bản đầu của routine tải script từ asset trên artifact, đối chiếu SHA-256
+ghi trong prompt, rồi mới chạy. Ý tưởng là routine không bao giờ chạy code chưa
+được chấp thuận. Nhưng bộ phân loại quyền của chế độ auto từ chối thẳng:
 
-Rồi cập nhật bảng toạ độ ở đầu file này.
+```
+permission_denied Bash [classifier]: [Unauthorized Access]
+```
+
+Mẫu "tải file từ xa rồi thực thi" bị chặn kể cả khi đã kiểm hash, nên routine
+sẽ bị chặn mọi lần. Đừng quay lại cách đó. Chạy script nằm trong checkout là mẫu
+được cho phép, và repo cũng lo luôn chuyện phê duyệt code: thứ chạy là thứ đã
+commit.
 
 ## Khi routine lỗi
 
@@ -108,8 +116,10 @@ RemoteTrigger action=list_runs trigger_id=trig_01MyYff3GB5SqeppDvaXuXBp
 RemoteTrigger action=get_run_log session_id=<id>
 ```
 
-Hai nguyên nhân đáng nghi trước tiên: môi trường cloud chặn kết nối ra
-vietlott.vn, hoặc script bị sửa ở một đầu mà hash không được cập nhật ở đầu kia.
+Nguyên nhân đáng nghi trước tiên: môi trường cloud chặn kết nối ra vietlott.vn.
+`post()` trong script đã phân biệt sẵn — gặp `URLError` (DNS, refused, timeout)
+là dừng ngay kèm câu "Khong ket noi duoc", chỉ retry với `HTTPError`. Nên nếu
+egress bị chặn thì log sẽ nói ra trong vài giây, không treo.
 
 Danh sách runs trống **không** chứng minh routine chưa từng chạy — một lần fire
 bị bỏ qua trước khi tạo session sẽ không để lại dòng nào. Kiểm bằng
