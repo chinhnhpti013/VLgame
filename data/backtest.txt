@@ -1,0 +1,16 @@
+BACKTEST 100 ky gan nhat (chon 1 bo/ky bang dung phuong phap tren)
+Trung binh so trung  : 0.670 so/ky
+Chon ngau nhien hoan toan: 0.600 so/ky (thuc nghiem), 0.655 (ly thuyet 6*6/55)
+Phan bo so trung: 0 so: 47 ky, 1 so: 40 ky, 2 so: 12 ky, 3 so: 1 ky
+
+Thu cua 10 ky gan nhat:
+  01416  27/10/2026  Tue
+  01417  29/10/2026  Thu
+  01418  31/10/2026  Sat
+  01419  03/11/2026  Tue
+  01420  05/11/2026  Thu
+  01421  07/11/2026  Sat
+  01422  10/11/2026  Tue
+  01423  12/11/2026  Thu
+  01424  14/11/2026  Sat
+  01425  17/11/2026  Tue

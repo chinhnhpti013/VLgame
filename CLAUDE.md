@@ -1,0 +1,64 @@
+# VLgame — phân tích Vietlott Power 6/55
+
+Dự án lấy kết quả quay số Power 6/55 từ vietlott.vn, kiểm các "quy luật" bằng
+thống kê có mốc so sánh, và trình bày trên một dashboard Artifact.
+
+Mọi việc liên quan đến dữ liệu, quy luật, chọn số hay dashboard: **dùng skill
+`power655`** (`.claude/skills/power655/`). Skill có sẵn script làm trọn đường
+ống và ba file tham chiếu cho API, phương pháp thống kê, và cấu trúc dashboard.
+
+## Nguyên tắc của dự án
+
+Mỗi kỳ quay độc lập với mọi kỳ trước. Không quy luật nào trong dự án có giá trị
+dự đoán, và backtest trong repo là bằng chứng cho điều đó.
+
+Vì vậy, đừng bao giờ đưa ra một con số thực tế mà không đặt cạnh mốc kỳ vọng
+ngẫu nhiên. "Quy luật đúng 83/100 kỳ" là vô nghĩa nếu 80% bộ số bất kỳ cũng
+thoả nó. Khoảng cách giữa hai mốc mới là thông tin.
+
+Người dùng vẫn được quyền yêu cầu bộ số cho kỳ tiếp theo — cứ đưa, kèm bối cảnh
+trên. Việc cần tránh là trình bày may rủi như thể là tín hiệu.
+
+## Cấu trúc
+
+```
+.claude/skills/power655/     skill: SKILL.md, scripts/, references/
+out/                         dữ liệu sinh ra (6 JSON + 1 CSV)
+data/                        dữ liệu cũ, bản nhập tay
+```
+
+## Thường dùng
+
+```bash
+# làm mới toàn bộ, 5-15 phút
+python .claude/skills/power655/scripts/refresh_655.py --out out
+
+# chạy thử đường ống, ~2 phút, số liệu không dùng được
+python .claude/skills/power655/scripts/refresh_655.py --out out --quick
+```
+
+Chỉ cần Python 3 stdlib. Không có dependency ngoài.
+
+## Vài cái bẫy đã gặp
+
+**Đừng tải hàng loạt trang HTML kết quả của vietlott.** Cloudflare chặn sau ~18
+request rồi trả 429 suốt nhiều giờ. Dùng endpoint ajaxpro — xem
+`references/vietlott-api.md`.
+
+**Giữ nguyên các seed ngẫu nhiên** trong script (42 / 7 / 11). Không có chúng,
+số liệu nhảy mỗi lần chạy và không ai phân biệt được kỳ mới với nhiễu.
+
+**Trên dashboard, đừng viết câu khẳng định tĩnh về số liệu.** Routine sẽ cập
+nhật dữ liệu và câu đó thành sai. Mọi con số phải là một `data-draw` đọc từ
+dataset — xem `references/dashboard.md`.
+
+**Sửa script thì phải đồng bộ với routine.** Routine cloud chạy bản script lưu
+trên artifact và kiểm SHA-256; sửa ở repo mà không upload lại kèm cập nhật hash
+thì routine sẽ dừng với lỗi hash. Quy trình ba bước trong
+`references/dashboard.md`.
+
+## Mốc hiện tại
+
+- Dashboard: https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
+- Routine: `trig_01MyYff3GB5SqeppDvaXuXBp`, 20:00 VN các ngày Ba/Năm/Bảy
+- Dữ liệu: 200 kỳ, 01226 (07/08/2025) → 01425 (17/11/2026)

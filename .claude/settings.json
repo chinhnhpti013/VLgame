@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -I .claude/skills/power655/scripts/refresh_655.py:*)",
+      "Bash(python .claude/skills/power655/scripts/refresh_655.py:*)",
+      "Bash(sha256sum:*)",
+      "Bash(node --check:*)",
+      "Read(./out/**)",
+      "Read(./data/**)",
+      "Write(./out/**)"
+    ]
+  }
+}

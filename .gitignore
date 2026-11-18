@@ -1,0 +1,12 @@
+# dữ liệu sinh ra bởi refresh_655.py — tạo lại được, và dashboard đã giữ bản mới nhất
+out/
+
+# rác hệ thống
+Thumbs.db
+desktop.ini
+.DS_Store
+__pycache__/
+*.pyc
+
+# cấu hình riêng của máy, không chia sẻ
+.claude/settings.local.json

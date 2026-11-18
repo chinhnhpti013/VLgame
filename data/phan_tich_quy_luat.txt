@@ -1,0 +1,26 @@
+  # Quy luat                                        Dung/100   KyVong%       z
+  1 R15 Co >=2 so trung chu so duoi                       83      80.2    0.71
+  2 R11 Chan/le khong cuc doan (2-4 so chan)              80      80.6   -0.16
+  3 R12 Thap/Cao (1-27/28-55) 2-4 so thap                 80      80.8   -0.21
+  4 R03 Lap >=1 so trong 2 ky truoc                       77      76.9    0.03
+  5 R17 Co >=2 so "gan" >=10 ky chua ve                   76      65.9    2.14
+  6 R16 Co >=1 so "gan" >=15 ky chua ve                   75      68.7    1.36
+  7 R08 Co >=1 so ke (+/-1) so cua ky truoc               74      76.0   -0.46
+  8 R13 Tong 6 so trong 130-206                           72      69.4    0.57
+  9 R14 Phu >=4 nhom chuc                                 70      77.8   -1.88
+ 10 R20 Khoang cach max giua 2 so ke <= 20                68      72.2   -0.93
+ 11 R06 Lap >=4 so trong 10 ky truoc                      65      76.5   -2.70
+ 12 R04 Lap >=2 so trong 3 ky truoc                       55      57.6   -0.53
+ 13 R22 Lap >=1 so tu ky N-2                              55      51.6    0.67
+ 14 R18 Co >=2 so "nong" top15/30 ky                      51      52.8   -0.36
+ 15 R01 Lap >=1 so tu ky lien truoc                       50      51.7   -0.34
+ 16 R07 KHONG lap so nao voi ky lien truoc                50      48.3    0.34
+ 17 R21 Co ca so <=10 va so >=46                          50      49.3    0.13
+ 18 R23 Co >=1 so trung so phu 5 ky truoc                 48      43.6    0.89
+ 19 R24 Tong 6 so la so chan                              47      49.8   -0.57
+ 20 R25 Co >=5 so moi (ko co trong 3 ky truoc)            45      42.4    0.53
+ 21 R05 Lap >=3 so trong 5 ky truoc                       43      55.3   -2.48
+ 22 R19 Co >=3 so "nong" top20/30 ky                      43      37.8    1.07
+ 23 R09 Co >=1 cap so lien tiep trong ky                  40      45.3   -1.06
+ 24 R10 Chan/le = 3-3                                     34      33.1    0.19
+ 25 R02 Lap >=2 so tu ky lien truoc                       12      12.4   -0.14
