@@ -116,10 +116,27 @@ RemoteTrigger action=list_runs trigger_id=trig_01MyYff3GB5SqeppDvaXuXBp
 RemoteTrigger action=get_run_log session_id=<id>
 ```
 
-Nguyên nhân đáng nghi trước tiên: môi trường cloud chặn kết nối ra vietlott.vn.
-`post()` trong script đã phân biệt sẵn — gặp `URLError` (DNS, refused, timeout)
-là dừng ngay kèm câu "Khong ket noi duoc", chỉ retry với `HTTPError`. Nên nếu
-egress bị chặn thì log sẽ nói ra trong vài giây, không treo.
+### Đã gặp: proxy chặn vietlott.vn
+
+Lần chạy thử đầu tiên trên môi trường cloud mặc định
+(`env_01WjaMRHNqUSL6em59CQC4vj`) thất bại với:
+
+```
+RuntimeError: POST ServerSideFrontEndCreateRenderInfo that bai sau 4 lan:
+<urlopen error Tunnel connection failed: 403 Forbidden>
+```
+
+Sandbox đi qua một proxy chỉ cho ra các domain trong allowlist, và vietlott.vn
+không nằm trong đó. 403 ở đây là proxy từ chối lệnh CONNECT, không phải
+vietlott.vn từ chối. Phải thêm `vietlott.vn` vào danh sách domain được phép của
+môi trường cloud (trong phần cài đặt môi trường ở claude.ai/code, không sửa được
+qua `RemoteTrigger`), hoặc dùng một môi trường cho phép domain đó.
+
+Không có cách nào đi vòng từ phía script: proxy chặn ở tầng kết nối.
+
+`post()` đã phân biệt sẵn hai loại thất bại — gặp `URLError` (DNS, refused,
+timeout, proxy từ chối) là dừng ngay kèm câu "Khong ket noi duoc", chỉ retry với
+`HTTPError`. Nên lần sau trường hợp này sẽ báo trong vài giây thay vì ~100 giây.
 
 Danh sách runs trống **không** chứng minh routine chưa từng chạy — một lần fire
 bị bỏ qua trước khi tạo session sẽ không để lại dòng nào. Kiểm bằng

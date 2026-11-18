@@ -63,3 +63,11 @@ mẫu được cho phép, và push lên `main` là lần chạy kế tiếp dùn
 - Repo: https://github.com/chinhnhpti013/VLgame (private)
 - Routine: `trig_01MyYff3GB5SqeppDvaXuXBp`, 20:00 VN các ngày Ba/Năm/Bảy
 - Dữ liệu: 200 kỳ, 01226 (07/08/2025) → 01425 (17/11/2026)
+
+## Việc còn mở
+
+Routine **chưa chạy được**: proxy của môi trường cloud chặn vietlott.vn
+(`Tunnel connection failed: 403 Forbidden`). Cần thêm `vietlott.vn` vào
+allowlist domain của môi trường `env_01WjaMRHNqUSL6em59CQC4vj` trong cài đặt
+claude.ai/code. Không sửa được từ phía script hay qua `RemoteTrigger`. Chi tiết
+trong `references/dashboard.md`. Chạy ở máy local thì bình thường.
