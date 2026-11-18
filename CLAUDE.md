@@ -66,8 +66,12 @@ mẫu được cho phép, và push lên `main` là lần chạy kế tiếp dùn
 
 ## Việc còn mở
 
-Routine **chưa chạy được**: proxy của môi trường cloud chặn vietlott.vn
-(`Tunnel connection failed: 403 Forbidden`). Cần thêm `vietlott.vn` vào
-allowlist domain của môi trường `env_01WjaMRHNqUSL6em59CQC4vj` trong cài đặt
-claude.ai/code. Không sửa được từ phía script hay qua `RemoteTrigger`. Chi tiết
-trong `references/dashboard.md`. Chạy ở máy local thì bình thường.
+Routine **đang tắt** (`enabled: false`) vì chưa chạy được: proxy của môi trường
+cloud chặn vietlott.vn (`Tunnel connection failed: 403 Forbidden`). Cần thêm
+`vietlott.vn` vào allowlist domain của môi trường
+`env_01WjaMRHNqUSL6em59CQC4vj` trong cài đặt claude.ai/code, rồi bật lại bằng
+`RemoteTrigger` `update` với `{"enabled": true}`. Không sửa được từ phía script
+hay qua `RemoteTrigger`. Chi tiết trong `references/dashboard.md`.
+
+Trong lúc đó, làm mới bằng tay ở máy local vẫn bình thường: chạy script rồi theo
+các bước upload trong `references/dashboard.md`.
