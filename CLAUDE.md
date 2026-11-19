@@ -66,12 +66,19 @@ mẫu được cho phép, và push lên `main` là lần chạy kế tiếp dùn
 
 ## Việc còn mở
 
-Routine **đang tắt** (`enabled: false`) vì chưa chạy được: proxy của môi trường
-cloud chặn vietlott.vn (`Tunnel connection failed: 403 Forbidden`). Cần thêm
-`vietlott.vn` vào allowlist domain của môi trường
-`env_01WjaMRHNqUSL6em59CQC4vj` trong cài đặt claude.ai/code, rồi bật lại bằng
-`RemoteTrigger` `update` với `{"enabled": true}`. Không sửa được từ phía script
-hay qua `RemoteTrigger`. Chi tiết trong `references/dashboard.md`.
+Routine **đang bật nhưng vẫn thất bại**: proxy của môi trường cloud
+`env_01WjaMRHNqUSL6em59CQC4vj` chặn vietlott.vn
+(`Tunnel connection failed: 403 Forbidden`). Đã xác nhận hai lần, 18/11 và
+19/11/2026. Mỗi lần chạy nó dừng sạch trong ~9 giây, không sửa gì trên
+dashboard, và gửi một push notification.
+
+Cần thêm `vietlott.vn` vào allowlist domain egress của môi trường cloud. Đây là
+cài đặt của nền tảng, không sửa được từ phía script hay qua `RemoteTrigger`.
+Chỗ cần tìm, theo tài liệu công khai: Organization settings → Capabilities →
+Code execution → "Allow network egress", chọn tuỳ chọn cho danh sách domain
+tuỳ ý — có thể cần quyền owner của tổ chức. Tài liệu không ghi rõ đường dẫn cho
+từng môi trường riêng, nên có thể phải dò trong phần cài đặt môi trường ở
+claude.ai/code.
 
 Trong lúc đó, làm mới bằng tay ở máy local vẫn bình thường: chạy script rồi theo
 các bước upload trong `references/dashboard.md`.
