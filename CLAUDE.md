@@ -48,37 +48,40 @@ request rồi trả 429 suốt nhiều giờ. Dùng endpoint ajaxpro — xem
 **Giữ nguyên các seed ngẫu nhiên** trong script (42 / 7 / 11). Không có chúng,
 số liệu nhảy mỗi lần chạy và không ai phân biệt được kỳ mới với nhiễu.
 
-**Trên dashboard, đừng viết câu khẳng định tĩnh về số liệu.** Routine sẽ cập
-nhật dữ liệu và câu đó thành sai. Mọi con số phải là một `data-draw` đọc từ
-dataset — xem `references/dashboard.md`.
+**Trên dashboard, đừng viết câu khẳng định tĩnh về số liệu.** Lần cập nhật sau
+sẽ làm câu đó thành sai. Mọi con số phải là một `data-draw` đọc từ dataset — xem
+`references/dashboard.md`.
 
-**Đừng cho routine tải script từ xa rồi chạy.** Kiến trúc đầu tiên làm vậy (tải
-từ artifact, kiểm SHA-256) và bị bộ phân loại quyền chặn thẳng với
-`[Unauthorized Access]`. Routine giờ clone repo và chạy script trong checkout —
-mẫu được cho phép, và push lên `main` là lần chạy kế tiếp dùng ngay bản mới.
+## Làm mới dashboard sau mỗi kỳ quay
+
+Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "làm mới dashboard
+6/55" là đủ; các bước:
+
+1. `python .claude/skills/power655/scripts/refresh_655.py --out out` (5–15 phút)
+2. Upload 6 file JSON trong `out/` lên artifact rồi trỏ 6 dataset sang file mới.
+   `references/dashboard.md` ghi đủ từng bước và các bẫy.
+3. Báo lại cho người dùng theo nguyên tắc ở trên: con số thực tế luôn đi kèm mốc
+   kỳ vọng ngẫu nhiên.
 
 ## Mốc hiện tại
 
 - Dashboard: https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
 - Repo: https://github.com/chinhnhpti013/VLgame (private)
-- Routine: `trig_01MyYff3GB5SqeppDvaXuXBp`, 20:00 VN các ngày Ba/Năm/Bảy
 - Dữ liệu: 200 kỳ, 01226 (07/08/2025) → 01425 (17/11/2026)
 
-## Việc còn mở
+## Tại sao không có routine tự động
 
-Routine **đang bật nhưng vẫn thất bại**: proxy của môi trường cloud
-`env_01WjaMRHNqUSL6em59CQC4vj` chặn vietlott.vn
-(`Tunnel connection failed: 403 Forbidden`). Đã xác nhận hai lần, 18/11 và
-19/11/2026. Mỗi lần chạy nó dừng sạch trong ~9 giây, không sửa gì trên
-dashboard, và gửi một push notification.
+Đã thử và đã bỏ, ngày 18–19/11/2026. Hai rào chắn, cái thứ hai không vượt được:
 
-Cần thêm `vietlott.vn` vào allowlist domain egress của môi trường cloud. Đây là
-cài đặt của nền tảng, không sửa được từ phía script hay qua `RemoteTrigger`.
-Chỗ cần tìm, theo tài liệu công khai: Organization settings → Capabilities →
-Code execution → "Allow network egress", chọn tuỳ chọn cho danh sách domain
-tuỳ ý — có thể cần quyền owner của tổ chức. Tài liệu không ghi rõ đường dẫn cho
-từng môi trường riêng, nên có thể phải dò trong phần cài đặt môi trường ở
-claude.ai/code.
+1. Routine tải script từ artifact rồi chạy → bộ phân loại quyền chế độ auto từ
+   chối thẳng (`[Unauthorized Access]`). Sửa được bằng cách cho routine clone
+   repo và chạy script trong checkout.
+2. Proxy của môi trường cloud chặn vietlott.vn
+   (`Tunnel connection failed: 403 Forbidden`). Cần thêm domain vào allowlist
+   egress của tổ chức — cài đặt của nền tảng, không sửa được từ script, từ
+   `RemoteTrigger`, hay từ trong repo.
 
-Trong lúc đó, làm mới bằng tay ở máy local vẫn bình thường: chạy script rồi theo
-các bước upload trong `references/dashboard.md`.
+Routine `trig_01MyYff3GB5SqeppDvaXuXBp` còn tồn tại nhưng **đã tắt**
+(`enabled: false`). Chi tiết trong `references/dashboard.md`. Nếu sau này
+allowlist được mở, bật lại bằng `RemoteTrigger` `update` với
+`{"enabled": true}` — prompt của nó vẫn đúng.

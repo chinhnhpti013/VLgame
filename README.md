@@ -41,10 +41,10 @@ https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
 Bốn tab: 25 quy luật thực tế so với ngẫu nhiên, tần suất 55 con số theo cửa sổ
 50/100/200 kỳ, bảng 200 kỳ lọc theo con số, và bộ số đề xuất kèm backtest.
 
-Một routine cloud (`trig_01MyYff3GB5SqeppDvaXuXBp`) chạy 20:00 giờ Việt Nam các
-ngày Thứ Ba, Thứ Năm, Thứ Bảy để tự làm mới dashboard sau mỗi kỳ quay. Routine
-clone repo này rồi chạy `refresh_655.py` trong checkout, nên push lên `main` là
-lần chạy kế tiếp dùng ngay bản mới.
+Dashboard được làm mới thủ công sau mỗi kỳ quay: chạy `refresh_655.py` rồi đẩy 6
+file JSON lên artifact. Đã thử dựng một routine cloud chạy tự động nhưng phải bỏ
+— proxy của môi trường cloud chặn vietlott.vn. Lý do đầy đủ trong
+`.claude/skills/power655/references/dashboard.md`.
 
 ## Phương pháp, gọn
 

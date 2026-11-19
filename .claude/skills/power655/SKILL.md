@@ -1,6 +1,6 @@
 ---
 name: power655
-description: Phân tích xổ số Vietlott Power 6/55 — tải kết quả các kỳ quay từ vietlott.vn, kiểm 25 quy luật thống kê so với mốc ngẫu nhiên Monte Carlo, chọn bộ số, backtest, và làm mới dashboard Artifact. Dùng skill này bất cứ khi nào người dùng nhắc đến Power 6/55, vietlott, kỳ quay, bộ số, số nóng, số gan, quy luật xổ số, tần suất con số, dashboard 6/55, hoặc muốn dự đoán / chọn số cho kỳ tiếp theo — kể cả khi họ chỉ nói "lấy kết quả mấy kỳ gần nhất", "xem số nào hay về", "tính lại dashboard" mà không gọi tên skill. Cũng dùng khi cần sửa script refresh_655.py hoặc routine chạy theo lịch của dự án này.
+description: Phân tích xổ số Vietlott Power 6/55 — tải kết quả các kỳ quay từ vietlott.vn, kiểm 25 quy luật thống kê so với mốc ngẫu nhiên Monte Carlo, chọn bộ số, backtest, và làm mới dashboard Artifact. Dùng skill này bất cứ khi nào người dùng nhắc đến Power 6/55, vietlott, kỳ quay, bộ số, số nóng, số gan, quy luật xổ số, tần suất con số, dashboard 6/55, hoặc muốn dự đoán / chọn số cho kỳ tiếp theo — kể cả khi họ chỉ nói "lấy kết quả mấy kỳ gần nhất", "xem số nào hay về", "tính lại dashboard" mà không gọi tên skill. Cũng dùng khi cần sửa script refresh_655.py hoặc đẩy dữ liệu mới lên dashboard của dự án này.
 ---
 
 # Power 6/55
@@ -83,13 +83,12 @@ Thiếu câu đó, bảng số liệu sẽ bị đọc thành "đã tìm ra quy 
 Power 6/55 quay 18:00 các ngày Thứ Ba, Thứ Năm, Thứ Bảy. Mã kỳ tăng liên tục
 (01425 = 17/11/2026), nên kỳ tiếp theo là mã hiện tại + 1 vào ngày quay kế tiếp.
 
-Có một routine cloud chạy 20:00 VN các ngày Ba/Năm/Bảy để tự làm mới dashboard:
-`trig_01MyYff3GB5SqeppDvaXuXBp`. Routine clone repo
-`github.com/chinhnhpti013/VLgame` rồi chạy `scripts/refresh_655.py` trong đó,
-nên **push lên `main` là routine dùng ngay bản mới** — không có bước đồng bộ nào
-phải làm tay.
+Dashboard được làm mới **thủ công**, ở máy của người dùng. Không có cron nào
+chạy: đã thử routine cloud và phải bỏ vì proxy môi trường chặn vietlott.vn
+(`references/dashboard.md` ghi đầy đủ). Nên sau mỗi kỳ quay, việc làm mới chỉ
+diễn ra khi người dùng yêu cầu.
 
-Phiên bản đầu của routine tải script từ artifact rồi đối chiếu SHA-256 trước khi
-chạy. Cách đó bị bộ phân loại quyền của chế độ auto từ chối (`[Unauthorized
-Access]`): mẫu "tải file từ xa rồi thực thi" bị chặn kể cả khi đã kiểm hash.
-Đừng quay lại kiến trúc đó. Chạy script nằm trong checkout là mẫu được cho phép.
+Khi họ yêu cầu, làm trọn cả ba bước, đừng dừng ở bước 1: chạy script, upload 6
+file lên artifact rồi trỏ dataset sang file mới, và báo lại kết quả. Dữ liệu
+nằm trong `out/` mà không được đẩy lên artifact thì dashboard vẫn hiển thị số cũ
+— im lặng, không báo lỗi gì.
