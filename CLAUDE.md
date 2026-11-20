@@ -67,7 +67,7 @@ Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "l
 
 - Dashboard: https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
 - Repo: https://github.com/chinhnhpti013/VLgame (private)
-- Dữ liệu: 200 kỳ, 01226 (07/08/2025) → 01425 (17/11/2026)
+- Dữ liệu: 200 kỳ, 01227 (09/08/2025) → 01426 (19/11/2026)
 
 ## Tại sao không có routine tự động
 

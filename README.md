@@ -6,8 +6,9 @@ bộ số hoàn toàn ngẫu nhiên.
 
 **Kết luận của dự án: không quy luật nào có giá trị dự đoán.** Mỗi kỳ quay là
 một phép lấy mẫu độc lập 6 trong 55 số. Backtest trong `out/backtest.json` cho
-0,670 số trùng mỗi kỳ, so với 0,655 của chọn bừa — chênh lệch nằm trong sai số
-chuẩn ±0,076. Dự án này là một bài tập thống kê, không phải hệ thống đánh số.
+0,560 số trùng mỗi kỳ, so với 0,655 của chọn bừa — thấp hơn, và chênh lệch nằm
+trong sai số chuẩn ±0,067. Dự án này là một bài tập thống kê, không phải hệ
+thống đánh số.
 
 ## Chạy
 

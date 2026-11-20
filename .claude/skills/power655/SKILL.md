@@ -12,7 +12,7 @@ Dự án phân tích Vietlott Power 6/55: lấy dữ liệu thật từ vietlott
 
 Mỗi kỳ quay là một phép lấy mẫu độc lập 6 trong 55 số. Không có quy luật nào
 trong dự án này có giá trị dự đoán, và backtest trong `out/backtest.json` là
-bằng chứng cho điều đó: phương pháp chọn số cho ~0,67 số trùng/kỳ so với 0,655
+bằng chứng cho điều đó: phương pháp chọn số cho ~0,56 số trùng/kỳ so với 0,655
 của chọn bừa — chênh lệch nằm trong sai số.
 
 Vì vậy, mọi kết quả đưa cho người dùng đều phải:
