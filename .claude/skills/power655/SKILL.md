@@ -12,7 +12,7 @@ Dự án phân tích Vietlott Power 6/55: lấy dữ liệu thật từ vietlott
 
 Mỗi kỳ quay là một phép lấy mẫu độc lập 6 trong 55 số. Không có quy luật nào
 trong dự án này có giá trị dự đoán, và backtest trong `out/backtest.json` là
-bằng chứng cho điều đó: phương pháp chọn số cho ~0,56 số trùng/kỳ so với 0,655
+bằng chứng cho điều đó: phương pháp chọn số cho ~0,59 số trùng/kỳ so với 0,655
 của chọn bừa — chênh lệch nằm trong sai số.
 
 Vì vậy, mọi kết quả đưa cho người dùng đều phải:
@@ -81,7 +81,7 @@ Thiếu câu đó, bảng số liệu sẽ bị đọc thành "đã tìm ra quy 
 ## Lịch quay
 
 Power 6/55 quay 18:00 các ngày Thứ Ba, Thứ Năm, Thứ Bảy. Mã kỳ tăng liên tục
-(01425 = 17/11/2026), nên kỳ tiếp theo là mã hiện tại + 1 vào ngày quay kế tiếp.
+(01427 = 21/11/2026), nên kỳ tiếp theo là mã hiện tại + 1 vào ngày quay kế tiếp.
 
 Dashboard được làm mới **thủ công**, ở máy của người dùng. Không có cron nào
 chạy: đã thử routine cloud và phải bỏ vì proxy môi trường chặn vietlott.vn
