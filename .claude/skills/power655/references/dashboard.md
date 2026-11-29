@@ -27,8 +27,15 @@ dữ liệu nằm trong **database của artifact**, đọc/ghi bằng tool `Art
 | `datasets/<id>` | một nguồn dữ liệu: title, description, `source`, `updated` |
 | `files/index.html` | `{text: "<toàn bộ HTML của trang>"}` |
 
-Sáu dataset, id trùng tên file JSON mà script sinh ra: `ky_quay`, `quy_luat`,
-`quy_luat_chi_tiet`, `du_doan`, `boi_canh`, `backtest`.
+Tám dataset, id trùng tên file JSON mà script sinh ra: `ky_quay`, `quy_luat`,
+`quy_luat_chi_tiet`, `du_doan`, `boi_canh`, `backtest`, `chien_luoc`, `ve_cuoc`.
+
+Hai dataset cuối thêm ngày 29/11/2026:
+
+| Dataset | Nội dung | Mục trên trang |
+|---|---|---|
+| `chien_luoc` | 5 cách chọn số × số trùng TB/kỳ qua 100 kỳ backtest | "Năm cách chọn số, cùng một bài kiểm tra" |
+| `ve_cuoc` | 2 bộ vé × xác suất ăn giải ba, mô phỏng 400.000 kỳ | "Mười vé rời nhau hay mười vé giống nhau?" |
 
 Mỗi dataset trỏ tới một file đã upload:
 
@@ -41,10 +48,12 @@ Mỗi dataset trỏ tới một file đã upload:
 
 1. Chạy script, có `out/*.json`.
 2. Upload từng file: tool `Artifact`, `url` của artifact, `asset: true`,
-   `file_path` trỏ tới file. **Một call cho mỗi file JSON** — không gộp được.
-   Giữ lại `/_blob/<id>` mà mỗi call trả về.
-3. `ArtifactData` `get` từng dataset để đọc `version` hiện tại.
-4. `ArtifactData` `batch` sáu lệnh `update`, mỗi lệnh kèm `if_version` vừa đọc:
+   `file_path` trỏ tới file. **Một call cho mỗi file JSON** — `file_paths`
+   nhiều file một lượt bị từ chối với JSON, nên 8 file là 8 call. Giữ lại
+   `/_blob/<id>` mà mỗi call trả về.
+3. `ArtifactData` `list` collection `datasets` để đọc `version` hiện tại của
+   cả tám.
+4. `ArtifactData` `batch` tám lệnh `update`, mỗi lệnh kèm `if_version` vừa đọc:
 
 ```json
 {"source": {"kind": "file", "url": "/_blob/<id mới>",
@@ -72,6 +81,14 @@ Hệ quả khi sửa:
 - **Không viết câu khẳng định tĩnh về số liệu.** Câu "không kỳ nào trùng từ 4 số
   trở lên" từng nằm cứng trong HTML và sai ngay ở lần cập nhật sau. Đã đổi
   thành một `data-draw` đọc từ dataset `backtest`. Giữ nếp đó.
+- Cả **số lượng** cũng là số liệu. "25 quy luật" và "12 bộ số" từng nằm cứng
+  trong tiêu đề và thành sai ngay khi số quy luật lên 45 và số bộ số về 10.
+  Nay là các `data-draw` đọc từ calc `so_quy_luat` / `so_bo_de_xuat`. Thêm quy
+  luật hay đổi số bộ số thì trang tự theo, không phải sửa HTML.
+- Ngoại lệ duy nhất cho phép số cố định: hằng số toán học của 6/55, như
+  1/28.989.675 hay phân bố 48,24 / 39,47 / 10,96 / 1,33% của một vé. Chúng
+  không phụ thuộc dữ liệu nên không bao giờ cũ. Mọi thứ khác phải là
+  `data-draw` hoặc `dash.calc`.
 - Các script chạy trong scope riêng. Thứ dùng chung phải gắn vào `window` —
   trang này dùng `window.P6`.
 - `dash.colors` trả về chuỗi dạng `var(--…)`. Presentation attribute của SVG

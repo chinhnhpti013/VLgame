@@ -1,5 +1,40 @@
 # Lấy kết quả Power 6/55 từ vietlott.vn
 
+## Kho kỳ quay: chỉ tải phần còn thiếu
+
+`data/kho_ky_quay.json` là kho tích luỹ mọi kỳ đã tải, dạng
+`[{"ky","date","n":[6 số],"b":số phụ}]` xếp theo mã kỳ tăng dần. Nó được git
+theo dõi (khác `out/`, đang bị `.gitignore`), nên kho sống lâu hơn từng lần chạy.
+
+`refresh_655.py` tải **từ trang mới nhất về**, và dừng ngay ở trang đầu tiên
+không có kỳ nào mới:
+
+```
+trang  0: 8 ky doc duoc, 1 ky moi     <- có kỳ mới, tải tiếp
+trang  1: 8 ky doc duoc, 0 ky moi     <- hết kỳ mới, dừng
+```
+
+Kho đã đầy và chưa có kỳ nào mới thì chỉ mất 2 request (1 lấy `ORenderInfo`,
+1 lấy trang 0) thay vì 27. Sau mỗi kỳ quay, một kỳ mới nằm ở trang 0 nên vẫn
+chỉ 3 request. Vì vậy đừng lo về Cloudflare trong vận hành thường ngày —
+chuyện đó chỉ thành vấn đề khi tải lại từ đầu.
+
+Ba cờ liên quan:
+
+| Cờ | Tác dụng |
+|---|---|
+| (không có) | tải phần còn thiếu, dừng khi bắt kịp |
+| `--full` | bỏ qua kho, tải lại đủ `--draws` kỳ (~27 request) |
+| `--offline` | không gọi mạng, chỉ tính lại từ kho |
+| `--cache ĐƯỜNG_DẪN` | đổi chỗ kho |
+
+Kho lớn dần nhưng phân tích chỉ lấy `--draws` kỳ cuối (mặc định 200), nên số
+liệu trên dashboard luôn là một cửa sổ 200 kỳ trượt dần, không phải toàn bộ kho.
+
+Mã kỳ tăng liên tục nên script kiểm được dữ liệu thiếu: lỗ hổng trong dãy mã
+sẽ in cảnh báo `canh bao: thieu N ky trong day`. Thấy cảnh báo đó thì chạy
+`--full` một lần.
+
 ## Điều cần biết trước
 
 Các trang HTML kết quả (`/vi/trung-thuong/ket-qua-trung-thuong/655?id=01425`)
