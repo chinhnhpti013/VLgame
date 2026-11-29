@@ -604,11 +604,16 @@ def backtest(rows, quy_luat, samples):
         h = hist[ma]
         tong = sum(h.values())
         tb = sum(m * v for m, v in h.items()) / max(1, tong)
-        chien_luoc.append({'ma': ma, 'ten': ten, 'trung_binh': round(tb, 3),
-                           'ky_co_trung': sum(v for m, v in h.items() if m >= 1),
-                           'cao_nhat': max([m for m, v in h.items() if v] or [0]),
-                           'moc_ngau_nhien': 0.655,
-                           'phan_bo': [h.get(m, 0) for m in range(7)]})
+        r = {'ma': ma, 'ten': ten, 'trung_binh': round(tb, 3),
+             'ky_co_trung': sum(v for m, v in h.items() if m >= 1),
+             'cao_nhat': max([m for m, v in h.items() if v] or [0]),
+             'moc_ngau_nhien': 0.655, 'so_ky': tong}
+        # Phan bo phai la cot phang. Dataset cua dashboard bien mang long
+        # thanh chuoi JSON, nen mot cot kieu [41, 51, ...] se lam trang loi
+        # khi script doc no nhu mang — da dinh dung loi do ngay 29/11/2026.
+        for m in range(7):
+            r['tr%d' % m] = h.get(m, 0)
+        chien_luoc.append(r)
     return bt, chien_luoc
 
 
