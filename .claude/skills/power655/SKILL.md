@@ -106,7 +106,7 @@ dùng xin "phân tích sâu hơn", đừng hứa độ chính xác cao hơn; cá
 ## Lịch quay
 
 Power 6/55 quay 18:00 các ngày Thứ Ba, Thứ Năm, Thứ Bảy. Mã kỳ tăng liên tục
-(01430 = 28/11/2026), nên kỳ tiếp theo là mã hiện tại + 1 vào ngày quay kế tiếp.
+(01431 = 01/12/2026), nên kỳ tiếp theo là mã hiện tại + 1 vào ngày quay kế tiếp.
 
 Dashboard được làm mới **thủ công**, ở máy của người dùng. Không có cron nào
 chạy: đã thử routine cloud và phải bỏ vì proxy môi trường chặn vietlott.vn

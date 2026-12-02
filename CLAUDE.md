@@ -84,8 +84,8 @@ Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "l
 
 - Dashboard: https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
 - Repo: https://github.com/chinhnhpti013/VLgame (private)
-- Dữ liệu: cửa sổ 200 kỳ, 01231 (19/08/2025) → 01430 (28/11/2026)
-- Kho: 201 kỳ trong `data/kho_ky_quay.json`, lớn dần sau mỗi lần làm mới
+- Dữ liệu: cửa sổ 200 kỳ, 01232 (21/08/2025) → 01431 (01/12/2026)
+- Kho: 202 kỳ trong `data/kho_ky_quay.json`, lớn dần sau mỗi lần làm mới
 
 ## Tại sao không có routine tự động
 

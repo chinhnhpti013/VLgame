@@ -19,6 +19,15 @@ Script chi GUI GET/POST doc du lieu den vietlott.vn, khong ghi gi len mang.
 import argparse, json, math, os, random, re, sys, time, urllib.request
 from collections import Counter
 
+# Vai dong in ra co ten chien luoc / bo ve bang tieng Viet. Khi stdout bi
+# pipe tren Windows, Python chon cp1252 va cac dong do lam script chet giua
+# duong (UnicodeEncodeError), sau buoc 3 va truoc khi ghi file. Ep UTF-8.
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding='utf-8', errors='replace')
+    except (AttributeError, ValueError):
+        pass
+
 HOST = 'https://vietlott.vn'
 AJAX_ENV = HOST + '/ajaxpro/Vietlott.Utility.WebEnvironments,Vietlott.Utility.ashx'
 AJAX_655 = HOST + '/ajaxpro/Vietlott.PlugIn.WebParts.Game655CompareWebPart,Vietlott.PlugIn.WebParts.ashx'
