@@ -90,8 +90,8 @@ Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "l
 
 1. `python .claude/skills/power655/scripts/refresh_655.py --out out` (5–15 phút)
    Script tự nhận ra kỳ nào chưa có và chỉ tải phần đó.
-2. Upload 8 file JSON trong `out/` lên artifact rồi trỏ 8 dataset sang file mới.
-   `references/dashboard.md` ghi đủ từng bước và các bẫy.
+2. Upload 13 file JSON trong `out/` lên artifact rồi trỏ 13 dataset sang file
+   mới. `references/dashboard.md` ghi đủ từng bước và các bẫy.
 3. Báo lại cho người dùng theo nguyên tắc ở trên: con số thực tế luôn đi kèm mốc
    kỳ vọng ngẫu nhiên.
 
@@ -102,9 +102,9 @@ Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "l
 - Dữ liệu: cửa sổ 200 kỳ, 01234 (26/08/2025) → 01433 (05/12/2026)
 - Kho: 204 kỳ trong `data/kho_ky_quay.json`, lớn dần sau mỗi lần làm mới
 - Kỳ tiếp theo: 01434, Thứ Ba 08/12/2026
-- Dashboard đang đọc 8 dataset của bước 1–5. Năm file JSON của bước 6
-  (`thuat_toan`, `thuat_toan_chi_tiet`, `xac_suat_so`, `kiem_dinh`,
-  `du_doan_ensemble`) **chưa** được nối lên dashboard.
+- Dashboard đọc 13 dataset; tab thứ năm "Thuật toán dự báo" (05/12/2026) hiển
+  thị bảng xếp hạng, bảng phân tích xác suất 55 con số, 5 kiểm định và bộ số
+  ensemble.
 
 ## Tại sao không có routine tự động
 

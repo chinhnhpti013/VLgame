@@ -917,12 +917,12 @@ def bang_xac_suat(rows, D, final, ens_ma='A12'):
         lo, hi = wilson(c, n)
         out.append({
             'so': x, 'lan_ve': c, 'so_ky': n,
-            'tan_suat': round(100.0 * c / n, 3),
-            'tan_suat_moc': round(100.0 * P0, 3),
-            'ci_lo': round(100.0 * lo, 3), 'ci_hi': round(100.0 * hi, 3),
+            'tan_suat': round(100.0 * c / n, 2),
+            'tan_suat_moc': round(100.0 * P0, 2),
+            'ci_lo': round(100.0 * lo, 2), 'ci_hi': round(100.0 * hi, 2),
             'trong_moc': 1 if lo <= P0 <= hi else 0,
-            'xs_mo_hinh': round(100.0 * pe[x], 3),
-            'lech_mo_hinh': round(100.0 * (pe[x] - P0), 3),
+            'xs_mo_hinh': round(100.0 * pe[x], 2),
+            'lech_mo_hinh': round(100.0 * (pe[x] - P0), 2),
             'z': round(z, 2), 'p_value': round(p, 4),
             'do_tin_cay': round(100.0 * (1.0 - p), 1),
             'chi2_gop': round((c - n * P0) ** 2 / (n * P0), 3),
@@ -935,8 +935,8 @@ def bang_xac_suat(rows, D, final, ens_ma='A12'):
         pos = {x: r for r, x in enumerate(order, 1)}
         for x in range(1, 56):
             chi_tiet.append({'ma': ma, 'so': x,
-                             'xs': round(100.0 * p[x], 3),
-                             'lech': round(100.0 * (p[x] - P0), 3),
+                             'xs': round(100.0 * p[x], 2),
+                             'lech': round(100.0 * (p[x] - P0), 2),
                              'hang': pos[x]})
     return out, chi_tiet
 
@@ -1034,8 +1034,8 @@ def chon_bo_so(final, ens_ma='A12', want=10, seed=404, samples=200000):
                     'so_thap': sum(1 for x in c if x <= 27),
                     'nguyen_to': len(cs & PRIMES),
                     'diem_log': round(v, 4),
-                    'xs_tb': round(100.0 * sum(p[x] for x in c) / 6.0, 3),
-                    'xs_moc': round(100.0 * P0, 3),
+                    'xs_tb': round(100.0 * sum(p[x] for x in c) / 6.0, 2),
+                    'xs_moc': round(100.0 * P0, 2),
                     'trung_bo_khac': max([len(cs & set(b)) for _, b in chon
                                           if b != c] or [0]),
                     'p_jackpot': '1/28.989.675'})

@@ -108,7 +108,8 @@ các dataset, và thứ tự các bước upload file rồi trỏ dataset sang f
 | `kiem_dinh.json` | 5 kiểm định tổng hợp: chi-square, Poisson, đếm |z|≥2, tổng, độ lặp |
 | `du_doan_ensemble.json` | 10 bộ số từ ensemble cho kỳ tiếp theo |
 
-Tám file đầu lên dashboard; năm file của bước 6 hiện chưa được nối vào.
+Cả 13 file đều lên dashboard (13 dataset). `thuat_toan_chi_tiet` chưa có mục
+nào trên trang đọc nó, nó nằm đó để tải về từ Sources.
 
 ## Đọc số liệu
 
@@ -139,7 +140,7 @@ chạy: đã thử routine cloud và phải bỏ vì proxy môi trường chặn
 (`references/dashboard.md` ghi đầy đủ). Nên sau mỗi kỳ quay, việc làm mới chỉ
 diễn ra khi người dùng yêu cầu.
 
-Khi họ yêu cầu, làm trọn cả ba bước, đừng dừng ở bước 1: chạy script, upload 8
+Khi họ yêu cầu, làm trọn cả ba bước, đừng dừng ở bước 1: chạy script, upload 13
 file lên artifact rồi trỏ dataset sang file mới, và báo lại kết quả. Dữ liệu
 nằm trong `out/` mà không được đẩy lên artifact thì dashboard vẫn hiển thị số cũ
 — im lặng, không báo lỗi gì.

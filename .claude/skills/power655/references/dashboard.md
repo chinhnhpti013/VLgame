@@ -27,15 +27,28 @@ dữ liệu nằm trong **database của artifact**, đọc/ghi bằng tool `Art
 | `datasets/<id>` | một nguồn dữ liệu: title, description, `source`, `updated` |
 | `files/index.html` | `{text: "<toàn bộ HTML của trang>"}` |
 
-Tám dataset, id trùng tên file JSON mà script sinh ra: `ky_quay`, `quy_luat`,
-`quy_luat_chi_tiet`, `du_doan`, `boi_canh`, `backtest`, `chien_luoc`, `ve_cuoc`.
+**Mười ba dataset**, id trùng tên file JSON mà script sinh ra: `ky_quay`,
+`quy_luat`, `quy_luat_chi_tiet`, `du_doan`, `boi_canh`, `backtest`,
+`chien_luoc`, `ve_cuoc`, `thuat_toan`, `thuat_toan_chi_tiet`, `xac_suat_so`,
+`kiem_dinh`, `du_doan_ensemble`.
 
-Hai dataset cuối thêm ngày 29/11/2026:
+Hai dataset thêm ngày 29/11/2026:
 
 | Dataset | Nội dung | Mục trên trang |
 |---|---|---|
 | `chien_luoc` | 5 cách chọn số × số trùng TB/kỳ qua 100 kỳ backtest | "Năm cách chọn số, cùng một bài kiểm tra" |
 | `ve_cuoc` | 2 bộ vé × xác suất ăn giải ba, mô phỏng 400.000 kỳ | "Mười vé rời nhau hay mười vé giống nhau?" |
+
+Năm dataset thêm ngày 05/12/2026, tất cả nằm trong tab **"Thuật toán dự báo"**
+(`id="thuat-toan"`, tab thứ năm):
+
+| Dataset | Nội dung | Mục trên trang |
+|---|---|---|
+| `thuat_toan` | 12 thuật toán × 4 thước đo + z, t, p, trọng số | "Xếp hạng theo log-loss" (biểu đồ `tt_chart` + bảng `tt_tbody`) |
+| `xac_suat_so` | 55 con số × tần suất, xác suất mô hình, KTC Wilson, kiểm định | "Bảng phân tích xác suất" (biểu đồ `xs_chart` + bảng `xs_tbody`) |
+| `kiem_dinh` | 5 kiểm định tổng hợp | "… kiểm định trên toàn bộ dữ liệu" (`kd_tbody`) |
+| `du_doan_ensemble` | 10 bộ số từ ensemble | "Bộ số từ ensemble cho kỳ tiếp theo" (`en_pick`, `en_tbody`) |
+| `thuat_toan_chi_tiet` | 660 dòng: 12 thuật toán × 55 con số | **chưa có mục nào đọc** — để tải về từ Sources |
 
 Mỗi dataset trỏ tới một file đã upload:
 
@@ -46,14 +59,14 @@ Mỗi dataset trỏ tới một file đã upload:
 
 ## Làm mới dữ liệu
 
-1. Chạy script, có `out/*.json`.
-2. Upload từng file: tool `Artifact`, `url` của artifact, `asset: true`,
-   `file_path` trỏ tới file. **Một call cho mỗi file JSON** — `file_paths`
-   nhiều file một lượt bị từ chối với JSON, nên 8 file là 8 call. Giữ lại
+1. Chạy script, có `out/*.json` — **13 file**, không còn 8.
+2. Upload các file. Trên MCP server `claude-artifacts` thì là `upload_asset`,
+   tối đa 10 file một call, nên 13 file là 2 call; kiến trúc cũ dùng tool
+   `Artifact` với `asset: true` và một call cho mỗi file. Giữ lại
    `/_blob/<id>` mà mỗi call trả về.
-3. `ArtifactData` `list` collection `datasets` để đọc `version` hiện tại của
-   cả tám.
-4. `ArtifactData` `batch` tám lệnh `update`, mỗi lệnh kèm `if_version` vừa đọc:
+3. `db_list` collection `datasets` để đọc `version` hiện tại của cả 13.
+4. `db_write` 13 lệnh `update`, mỗi lệnh kèm `ifVersion` vừa đọc
+   (tool cũ: `ArtifactData` `batch` với `if_version`):
 
 ```json
 {"source": {"kind": "file", "url": "/_blob/<id mới>",
@@ -63,6 +76,10 @@ Mỗi dataset trỏ tới một file đã upload:
 
 Dùng `update`, **không** dùng `set`: `set` sẽ xoá title và description của
 dataset. Đừng chạm vào `files/index.html` khi chỉ làm mới dữ liệu.
+
+Hai description có nhắc mã kỳ (`ky_quay`: "từ kỳ … đến kỳ …", `boi_canh`:
+"tại thời điểm sau kỳ …") nên phải sửa kèm, nếu không chúng cũ đi trong im
+lặng. Đó là chỗ duy nhất trong dataset có số liệu viết tay.
 
 Không xoá asset cũ. Dung lượng không đáng kể, và phiên bản cũ của trang vẫn trỏ
 vào chúng.
@@ -98,12 +115,29 @@ Hệ quả khi sửa:
   người đọc tra được nguồn. Số nào do script tự tính thì phải là một
   `dash.calc`, không được tính ngầm.
 
-Cách sửa: lấy `files/index.html` ra, sửa, kiểm cú pháp JS, rồi `set` lại kèm
-`if_version`:
+Cách sửa: lấy `files/index.html` ra, sửa, kiểm cú pháp JS, rồi ghi lại.
 
 ```bash
 node --check <file js tách ra từ các khối script>
 ```
+
+Trang nay đã khoảng 52 KB. `db_write` `set` cả file có nguy cơ vượt giới hạn
+64 KB cho một call sau khi JSON escape, nên **dùng `db_str_replace`** trên
+field `text`: mỗi khối một call, chỉ gửi phần thay đổi. Ngày 05/12/2026 tab
+thứ năm được thêm bằng 6 call như vậy (CSS, ô KPI, nút tab, HTML của section,
+các `dash.calc`, các `dash.draw`).
+
+Thêm một mục mới thì phải kiểm bằng tay hai danh sách khớp nhau: mỗi
+`data-draw` trong HTML có đúng một `dash.draw` đăng ký, và mỗi `data-source`
+trỏ tới một dataset hoặc một `dash.calc` đã khai. Thiếu là lỗi im lặng —
+tháng 11/2026 tám ô màu legend thiếu `dash.draw` và `runs` báo `no_function`
+cho cả tám.
+
+Độ chính xác của số in ra phải khớp với giá trị lưu trong JSON, vì marks so
+chữ in với ô dữ liệu. `thuat_toan.py` đã làm tròn sẵn cho mục đích đó: tần
+suất và xác suất 2 chữ số, log-loss 5, p-value 4. Cột `thong_ke` của
+`kiem_dinh` có độ chính xác khác nhau theo từng dòng nên in nguyên giá trị
+(`TT_RAW`), không ép số chữ số thập phân.
 
 ## Routine tự động: đã thử, đã bỏ
 
