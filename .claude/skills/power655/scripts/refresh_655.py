@@ -12,6 +12,9 @@ Buoc 3  Chon bo so cho ky tiep theo: cong log-ty-le (Naive Bayes) cua cac
         quy luat co bang chung, roi loc ra 10 bo PHU TRUM NHAU IT NHAT
 Buoc 4  Backtest 100 ky cho 5 chien luoc, de doi chieu voi chon bua
 Buoc 5  Ghi 8 file JSON + 1 CSV vao DIR (mac dinh ./out)
+Buoc 6  Chay 12 thuat toan du bao (thuat_toan.py): walk-forward, xep hang,
+        bang xac suat theo con so, kiem dinh, va bo so tu ensemble.
+        Ghi them 5 file JSON. Bo qua bang --no-ml.
 
 Tat ca seed ngau nhien deu co dinh nen ket qua tai lap duoc.
 Script chi GUI GET/POST doc du lieu den vietlott.vn, khong ghi gi len mang.
@@ -669,6 +672,12 @@ def main():
     ap.add_argument('--offline', action='store_true', help='chi dung kho, khong goi mang')
     ap.add_argument('--quick', action='store_true',
                     help='mo phong it hon, chi de kiem tra duong ong')
+    ap.add_argument('--no-ml', action='store_true',
+                    help='bo buoc 6 (12 thuat toan du bao)')
+    ap.add_argument('--eval', type=int, default=60,
+                    help='buoc 6: so ky walk-forward')
+    ap.add_argument('--refit', type=int, default=12,
+                    help='buoc 6: fit lai cac mo hinh hoc tham so moi N ky')
     a = ap.parse_args()
     sims = 150 if a.quick else 1500
     samples = 40000 if a.quick else 500000
@@ -676,7 +685,7 @@ def main():
     ve_draws = 20000 if a.quick else 400000
 
     kho = {} if a.full else load_kho(a.cache)
-    print('1/5 Kho co %d ky; tai cac ky moi tu vietlott.vn' % len(kho))
+    print('1/6 Kho co %d ky; tai cac ky moi tu vietlott.vn' % len(kho))
     if a.offline:
         if len(kho) < a.draws:
             raise RuntimeError('kho chi co %d/%d ky, khong chay offline duoc'
@@ -691,10 +700,10 @@ def main():
     print('    %d ky moi; phan tich %d ky: %s -> %s (%s)'
           % (moi, len(rows), rows[0]['ky'], rows[-1]['ky'], rows[-1]['date']))
 
-    print('2/5 Kiem %d quy luat tren %d ky + Monte Carlo %d lan' % (len(RULES), LAST, sims))
+    print('2/6 Kiem %d quy luat tren %d ky + Monte Carlo %d lan' % (len(RULES), LAST, sims))
     quy_luat, detail, kys, _ = analyse(rows, sims)
 
-    print('3/5 Chon bo so cho ky tiep theo (%d mau)' % samples)
+    print('3/6 Chon bo so cho ky tiep theo (%d mau)' % samples)
     du_doan, boi_canh, terms, cap, phu, bo_ve = pick(rows, quy_luat, samples)
     print('    %d quy luat con trong so sau khi co dan; %d bo, trung toi da %d so, phu %d con so'
           % (len(terms), len(du_doan), cap, len(phu)))
@@ -704,11 +713,16 @@ def main():
         print('      %-44s phu %2d so, trung toi da %d, an giai ba %.2f%% cac ky'
               % (r['ten'], r['phu_con_so'], r['trung_toi_da'], r['p_giai_ba']))
 
-    print('4/5 Backtest %d ky x %d chien luoc (%d mau/ky)' % (LAST, len(CHIEN_LUOC), bt_samples))
+    print('4/6 Backtest %d ky x %d chien luoc (%d mau/ky)' % (LAST, len(CHIEN_LUOC), bt_samples))
     bt, chien_luoc = backtest(rows, quy_luat, bt_samples)
 
-    print('5/5 Ghi file vao %s' % a.out)
+    print('5/6 Ghi file vao %s' % a.out)
     write_all(a.out, rows, quy_luat, detail, kys, du_doan, boi_canh, bt, chien_luoc, ve_cuoc)
+
+    if not a.no_ml:
+        print('6/6 Muoi hai thuat toan du bao + bang kiem dinh')
+        import thuat_toan
+        thuat_toan.chay(rows, a.out, a.eval, a.refit, a.quick)
 
     lech = [r['ma'] for r in quy_luat if abs(r['z']) >= 2]
     print()

@@ -3,9 +3,10 @@
 Dự án lấy kết quả quay số Power 6/55 từ vietlott.vn, kiểm các "quy luật" bằng
 thống kê có mốc so sánh, và trình bày trên một dashboard Artifact.
 
-Mọi việc liên quan đến dữ liệu, quy luật, chọn số hay dashboard: **dùng skill
-`power655`** (`.claude/skills/power655/`). Skill có sẵn script làm trọn đường
-ống và ba file tham chiếu cho API, phương pháp thống kê, và cấu trúc dashboard.
+Mọi việc liên quan đến dữ liệu, quy luật, thuật toán dự báo, chọn số hay
+dashboard: **dùng skill `power655`** (`.claude/skills/power655/`). Skill có sẵn
+hai script làm trọn đường ống và bốn file tham chiếu cho API, phương pháp thống
+kê, 12 thuật toán dự báo, và cấu trúc dashboard.
 
 ## Nguyên tắc của dự án
 
@@ -28,7 +29,9 @@ trên. Việc cần tránh là trình bày may rủi như thể là tín hiệu.
 
 ```
 .claude/skills/power655/     skill: SKILL.md, scripts/, references/
-out/                         dữ liệu sinh ra (8 JSON + 1 CSV), .gitignore
+  scripts/refresh_655.py     đường ống 6 bước
+  scripts/thuat_toan.py      bước 6: 12 thuật toán dự báo, chạy riêng được
+out/                         dữ liệu sinh ra (13 JSON + 1 CSV), .gitignore
 data/kho_ky_quay.json        kho kỳ quay tích luỹ, git theo dõi
 data/                        dữ liệu cũ, bản nhập tay
 ```
@@ -48,6 +51,9 @@ python .claude/skills/power655/scripts/refresh_655.py --out out --quick
 # tính lại từ kho, không gọi mạng
 python .claude/skills/power655/scripts/refresh_655.py --out out --offline
 
+# chỉ chạy lại 12 thuật toán dự báo, ~3 phút, không gọi mạng
+python .claude/skills/power655/scripts/thuat_toan.py --out out
+
 # nghi kho sai hoặc thiếu: tải lại từ đầu, ~27 request
 python .claude/skills/power655/scripts/refresh_655.py --out out --full
 ```
@@ -62,6 +68,15 @@ request rồi trả 429 suốt nhiều giờ. Dùng endpoint ajaxpro — xem
 
 **Giữ nguyên các seed ngẫu nhiên** trong script (42 / 7 / 11). Không có chúng,
 số liệu nhảy mỗi lần chạy và không ai phân biệt được kỳ mới với nhiễu.
+
+**Mười hai thuật toán dự báo không đổi được kết luận nào.** Thêm vào ngày
+05/12/2026: tần suất, Bayes, Markov, Monte Carlo, trung bình trượt, làm trơn
+hàm mũ, Poisson, logistic, random forest, LSTM, KNN, ensemble. Đánh giá
+walk-forward 60 kỳ cho **0/12 thuật toán hơn mốc ngẫu nhiên** và 7/12 **kém
+hơn** mốc ở mức ≥2σ về log-loss. Đó là kết quả đúng, không phải lỗi hiện thực —
+xem `references/thuat-toan.md`. Khi báo cáo bảng xếp hạng, luôn tách hai hướng
+lệch: "hơn mốc 2σ" là chuyện phải đếm số phép thử; "kém mốc 2σ" thì không phải
+may rủi.
 
 **Trên dashboard, đừng viết câu khẳng định tĩnh về số liệu.** Lần cập nhật sau
 sẽ làm câu đó thành sai. Mọi con số phải là một `data-draw` đọc từ dataset — xem
@@ -84,8 +99,12 @@ Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "l
 
 - Dashboard: https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
 - Repo: https://github.com/chinhnhpti013/VLgame (private)
-- Dữ liệu: cửa sổ 200 kỳ, 01232 (21/08/2025) → 01431 (01/12/2026)
-- Kho: 202 kỳ trong `data/kho_ky_quay.json`, lớn dần sau mỗi lần làm mới
+- Dữ liệu: cửa sổ 200 kỳ, 01234 (26/08/2025) → 01433 (05/12/2026)
+- Kho: 204 kỳ trong `data/kho_ky_quay.json`, lớn dần sau mỗi lần làm mới
+- Kỳ tiếp theo: 01434, Thứ Ba 08/12/2026
+- Dashboard đang đọc 8 dataset của bước 1–5. Năm file JSON của bước 6
+  (`thuat_toan`, `thuat_toan_chi_tiet`, `xac_suat_so`, `kiem_dinh`,
+  `du_doan_ensemble`) **chưa** được nối lên dashboard.
 
 ## Tại sao không có routine tự động
 

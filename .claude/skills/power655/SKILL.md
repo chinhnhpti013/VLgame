@@ -40,10 +40,11 @@ tránh là trình bày may rủi như thể là tín hiệu.
 python .claude/skills/power655/scripts/refresh_655.py --out out
 ```
 
-Script tự làm trọn 5 bước: tải **các kỳ còn thiếu** vào kho
+Script tự làm trọn 6 bước: tải **các kỳ còn thiếu** vào kho
 `data/kho_ky_quay.json`, kiểm 45 quy luật + Monte Carlo 1.500 lần, chọn 10 bộ
 số đã lọc trùng, backtest 100 kỳ cho 5 chiến lược, ghi 8 file JSON + 1 CSV vào
-`out/`. Mất 5–15 phút. Chỉ cần Python 3 stdlib.
+`out/`, rồi chạy 12 thuật toán dự báo (bước 6) ghi thêm 5 file JSON. Mất 8–18
+phút. Chỉ cần Python 3 stdlib.
 
 Bước tải không còn lấy lại cả 200 kỳ: kho đã đầy thì chỉ 2–3 request là xong,
 vì script dừng ở trang đầu tiên không có kỳ mới. Phân tích vẫn luôn chạy trên
@@ -55,13 +56,21 @@ vì script dừng ở trang đầu tiên không có kỳ mới. Phân tích vẫ
 | `--full` | nghi dữ liệu kho sai hoặc thiếu; tải lại từ đầu, ~27 request |
 | `--offline` | tính lại từ kho, không gọi mạng |
 | `--draws N` | đổi cửa sổ phân tích |
+| `--no-ml` | bỏ bước 6 (12 thuật toán dự báo) |
+| `--eval N` | bước 6: số kỳ walk-forward, mặc định 60 |
+
+Chạy riêng bước 6, ~3 phút, không gọi mạng:
+
+```
+python .claude/skills/power655/scripts/thuat_toan.py --out out
+```
 
 Mọi seed ngẫu nhiên đều cố định (42 cho Monte Carlo, 7 cho chọn số, 11 cho
 backtest), nên cùng dữ liệu vào sẽ cho cùng số liệu ra. Giữ nguyên các seed đó
 khi sửa script — nếu không, số liệu sẽ nhảy mỗi lần chạy và người dùng không
 phân biệt được đâu là kỳ mới, đâu là nhiễu.
 
-## Ba việc hay gặp
+## Bốn việc hay gặp
 
 **Thêm hoặc sửa một quy luật** → đọc `references/quy-luat.md`. Quy luật nằm
 trong danh sách `RULES` của script; thêm vào cuối với mã mới (R26…) để không
@@ -71,6 +80,11 @@ làm lệch mã của các quy luật cũ trong dữ liệu lịch sử.
 Điều quan trọng nhất: **đừng tải hàng loạt các trang HTML kết quả.** Cloudflare
 chặn sau ~18 request và trả 429 suốt nhiều giờ. Dùng endpoint ajaxpro mà chính
 trang kết quả của vietlott gọi — 26 request là đủ 200 kỳ.
+
+**Thêm hoặc sửa một thuật toán dự báo** → đọc `references/thuat-toan.md`.
+Mười hai thuật toán nằm trong `scripts/thuat_toan.py`; thêm vào cuối với mã mới
+(A13…). Kết quả hiện tại: 0/12 hơn mốc ngẫu nhiên, 7/12 kém hơn mốc ở mức ≥2σ
+log-loss. Khi báo cáo, tách rõ hai hướng lệch đó.
 
 **Cập nhật dashboard** → đọc `references/dashboard.md`. Có đủ URL artifact, id
 các dataset, và thứ tự các bước upload file rồi trỏ dataset sang file mới.
@@ -88,6 +102,13 @@ các dataset, và thứ tự các bước upload file rồi trỏ dataset sang f
 | `chien_luoc.json` | 5 cách chọn số: số trùng TB/kỳ, số kỳ có trúng, mức cao nhất |
 | `ve_cuoc.json` | 2 bộ vé: độ phủ, mức trùng, xác suất ăn giải ba |
 | `power655_200ky.csv` | Bản CSV của 200 kỳ, để mở bằng Excel |
+| `thuat_toan.json` | 12 thuật toán: trúng TB, log-loss, Brier, hạng TB, z, t, p, trọng số ensemble |
+| `thuat_toan_chi_tiet.json` | 660 dòng: 12 thuật toán × 55 con số, xác suất và thứ hạng |
+| `xac_suat_so.json` | 55 con số: Tần suất – Xác suất mô hình – Độ tin cậy – Kiểm định |
+| `kiem_dinh.json` | 5 kiểm định tổng hợp: chi-square, Poisson, đếm |z|≥2, tổng, độ lặp |
+| `du_doan_ensemble.json` | 10 bộ số từ ensemble cho kỳ tiếp theo |
+
+Tám file đầu lên dashboard; năm file của bước 6 hiện chưa được nối vào.
 
 ## Đọc số liệu
 
@@ -102,6 +123,11 @@ tìm ra quy luật".
 Thêm quy luật không làm phân tích mạnh hơn — nó chỉ tăng số phép thử. Nếu người
 dùng xin "phân tích sâu hơn", đừng hứa độ chính xác cao hơn; cái thêm được là
 đo thêm nhiều dạng quy luật, và một cách chấm điểm đúng hơn về phương pháp.
+
+Điều đó đúng cả với 12 thuật toán của bước 6. Log-loss là thước đo chính ở đó,
+không phải số con số trúng: số con số trúng chỉ nhìn 6 số đầu bảng và bỏ 49 số
+còn lại, nên sai số chuẩn của nó trên 60 kỳ là 0,094 — một thuật toán phải đạt
+0,84 số trúng/kỳ mới ra khỏi mức 2σ.
 
 ## Lịch quay
 
