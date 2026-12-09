@@ -1,0 +1,89 @@
+{
+ "tao_luc": "2026-12-09T14:04:41Z",
+ "so_dataset": 13,
+ "files": [
+  {
+   "ten": "ky_quay.json",
+   "bytes": 34706,
+   "sha256": "a6c835c5f38fe10a",
+   "so_dong": 200
+  },
+  {
+   "ten": "quy_luat.json",
+   "bytes": 7877,
+   "sha256": "00a795309149859e",
+   "so_dong": 45
+  },
+  {
+   "ten": "quy_luat_chi_tiet.json",
+   "bytes": 184500,
+   "sha256": "23a2288415862bdd",
+   "so_dong": 4500
+  },
+  {
+   "ten": "du_doan.json",
+   "bytes": 2062,
+   "sha256": "2d29f20fd3acc924",
+   "so_dong": 10
+  },
+  {
+   "ten": "boi_canh.json",
+   "bytes": 6111,
+   "sha256": "c2bd33783b4fda16",
+   "so_dong": 55
+  },
+  {
+   "ten": "backtest.json",
+   "bytes": 206,
+   "sha256": "0c67b85c11c49740",
+   "so_dong": 7
+  },
+  {
+   "ten": "chien_luoc.json",
+   "bytes": 1132,
+   "sha256": "0f249d0cf276d900",
+   "so_dong": 5
+  },
+  {
+   "ten": "ve_cuoc.json",
+   "bytes": 410,
+   "sha256": "a9516a8d996f9da5",
+   "so_dong": 2
+  },
+  {
+   "ten": "thuat_toan.json",
+   "bytes": 8255,
+   "sha256": "ac3cbde73d14e51c",
+   "so_dong": 12
+  },
+  {
+   "ten": "thuat_toan_chi_tiet.json",
+   "bytes": 42024,
+   "sha256": "da9d47e0b206b5b3",
+   "so_dong": 660
+  },
+  {
+   "ten": "xac_suat_so.json",
+   "bytes": 15627,
+   "sha256": "a114a226922b1180",
+   "so_dong": 55
+  },
+  {
+   "ten": "kiem_dinh.json",
+   "bytes": 1094,
+   "sha256": "41ac61bd9b9c67c7",
+   "so_dong": 5
+  },
+  {
+   "ten": "du_doan_ensemble.json",
+   "bytes": 2760,
+   "sha256": "37c58409f624c3c8",
+   "so_dong": 10
+  },
+  {
+   "ten": "power655_200ky.csv",
+   "bytes": 7615,
+   "sha256": "5cbc4f084ec3d3af"
+  }
+ ]
+}

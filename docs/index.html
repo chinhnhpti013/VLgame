@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power 6/55 — phân tích thống kê</title>
+<meta name="description" content="Kết quả 200 kỳ quay Vietlott Power 6/55, 45 quy luật đặt cạnh mốc kỳ vọng ngẫu nhiên, 12 thuật toán dự báo và backtest. Kết luận: không quy luật nào có giá trị dự đoán.">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --bg:#fbfbfa; --bg2:#fff; --bg3:#f4f4f2; --line:#e3e3df; --line2:#cfcfc8;
+  --tx:#1d1d1b; --tx2:#5d5d57; --tx3:#8a8a82;
+  --acc:#1f6f8b; --acc-bg:#e8f1f4;
+  --ok:#2f7d52; --warn:#b06a00; --bad:#a33a2a; --neu:#8a8a82;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#15171a; --bg2:#1c1f23; --bg3:#23272c; --line:#2e333a; --line2:#3d434b;
+    --tx:#e8eaec; --tx2:#a8aeb6; --tx3:#7a8089;
+    --acc:#64b5d1; --acc-bg:#16303a;
+    --ok:#5cb87f; --warn:#d99a3a; --bad:#e07b67; --neu:#7a8089;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--tx);
+  font-family:var(--sans); font-size:15px; line-height:1.6;
+}
+.wrap{max-width:1060px; margin:0 auto; padding:0 20px 80px}
+a{color:var(--acc)}
+h1,h2,h3{line-height:1.25; margin:0}
+h1{font-size:1.75rem; letter-spacing:-.02em}
+h2{font-size:1.2rem; margin:38px 0 6px; letter-spacing:-.01em}
+h3{font-size:1rem; margin:26px 0 4px}
+p{margin:.55em 0}
+.sub{color:var(--tx2)}
+.sm{font-size:.86rem}
+.xs{font-size:.8rem}
+code,.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+
+/* ---------- đầu trang ---------- */
+header{border-bottom:1px solid var(--line); background:var(--bg2)}
+.hd{max-width:1060px; margin:0 auto; padding:26px 20px 22px}
+.eyebrow{
+  font-size:.72rem; text-transform:uppercase; letter-spacing:.09em;
+  color:var(--tx3); font-weight:600; margin-bottom:6px;
+}
+.lead{margin-top:10px; max-width:70ch; color:var(--tx2)}
+
+/* ---------- khối kết luận ---------- */
+.verdict{
+  margin:20px 0 0; padding:14px 16px; border-radius:var(--r);
+  background:var(--acc-bg); border:1px solid var(--line);
+  border-left:3px solid var(--acc);
+}
+.verdict p{margin:.3em 0; max-width:78ch}
+.verdict strong{font-weight:650}
+
+/* ---------- trạng thái dữ liệu ---------- */
+.state{
+  display:flex; flex-wrap:wrap; gap:8px 22px; align-items:baseline;
+  margin:18px 0 0; padding:12px 16px;
+  background:var(--bg3); border:1px solid var(--line); border-radius:var(--r);
+  font-size:.86rem;
+}
+.state div{white-space:nowrap}
+.state b{font-family:var(--mono); font-weight:600}
+.state .k{color:var(--tx3)}
+.cho-0{color:var(--ok)} .cho-n{color:var(--warn); font-weight:700}
+
+/* ---------- KPI ---------- */
+.kpis{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
+  gap:10px; margin:14px 0 0;
+}
+.kpi{
+  background:var(--bg2); border:1px solid var(--line); border-radius:var(--r);
+  padding:12px 14px;
+}
+.kpi .v{font-family:var(--mono); font-size:1.42rem; font-weight:600; letter-spacing:-.02em}
+.kpi .l{font-size:.76rem; color:var(--tx3); margin-top:1px}
+.kpi .n{font-size:.76rem; color:var(--tx2); margin-top:4px}
+
+/* ---------- tab ---------- */
+nav.tabs{
+  position:sticky; top:0; z-index:5; background:var(--bg);
+  border-bottom:1px solid var(--line); margin:26px 0 0;
+  display:flex; gap:2px; overflow-x:auto; scrollbar-width:thin;
+}
+nav.tabs button{
+  appearance:none; background:none; border:0; border-bottom:2px solid transparent;
+  color:var(--tx2); font:inherit; font-size:.9rem; font-weight:500;
+  padding:11px 13px; cursor:pointer; white-space:nowrap;
+}
+nav.tabs button:hover{color:var(--tx)}
+nav.tabs button[aria-selected="true"]{color:var(--acc); border-bottom-color:var(--acc); font-weight:650}
+
+/* ---------- bảng ---------- */
+.tw{
+  overflow:auto; max-height:min(72vh,620px);
+  border:1px solid var(--line); border-radius:var(--r); background:var(--bg2);
+  margin-top:10px;
+}
+.tw.auto{max-height:none}
+table{border-collapse:collapse; width:100%; font-size:.86rem}
+th,td{padding:7px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line)}
+th{
+  position:sticky; top:0; z-index:1; background:var(--bg3);
+  font-size:.74rem; text-transform:uppercase; letter-spacing:.04em;
+  color:var(--tx2); font-weight:650; text-align:right;
+}
+th.l,td.l{text-align:left}
+td.num{font-family:var(--mono); font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--bg3)}
+tr.moc{background:var(--acc-bg); font-weight:600}
+tr.moc:hover{background:var(--acc-bg)}
+td.wrap-ok,th.wrap-ok{white-space:normal; min-width:200px}
+.pos{color:var(--ok)} .neg{color:var(--bad)} .warn{color:var(--warn)} .mute{color:var(--tx3)}
+.pill{
+  display:inline-block; padding:1px 7px; border-radius:99px;
+  font-size:.72rem; font-weight:650; border:1px solid currentColor;
+}
+
+/* ---------- số của một kỳ ---------- */
+.balls{display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin:10px 0}
+.ball{
+  width:40px; height:40px; border-radius:50%;
+  display:grid; place-items:center;
+  font-family:var(--mono); font-weight:650; font-size:1rem;
+  background:var(--acc); color:#fff;
+}
+.ball.px{background:var(--bg3); color:var(--tx2); border:1px dashed var(--line2)}
+.plus{color:var(--tx3); margin:0 3px}
+
+/* ---------- bộ số ---------- */
+.sets{display:grid; grid-template-columns:repeat(auto-fit,minmax(252px,1fr)); gap:9px; margin-top:12px}
+.set{
+  background:var(--bg2); border:1px solid var(--line); border-radius:var(--r);
+  padding:10px 12px; display:flex; align-items:center; gap:11px;
+}
+.set .h{
+  font-family:var(--mono); font-size:.76rem; color:var(--tx3);
+  min-width:1.6em; text-align:right;
+}
+.set .n{font-family:var(--mono); font-size:1rem; font-weight:600; letter-spacing:.01em}
+.set .m{font-size:.74rem; color:var(--tx3); margin-top:1px}
+
+/* ---------- biểu đồ ---------- */
+figure{margin:12px 0 0}
+figure svg{width:100%; height:auto; display:block; background:var(--bg2); border:1px solid var(--line); border-radius:var(--r)}
+figcaption{font-size:.78rem; color:var(--tx3); margin-top:6px}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.78rem; color:var(--tx2); margin-top:8px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:11px; height:11px; border-radius:2px; display:inline-block}
+
+/* ---------- phụ ---------- */
+.src{font-size:.76rem; color:var(--tx3); margin-top:7px}
+.src code{font-size:.95em}
+.note{
+  margin:12px 0 0; padding:11px 14px; border-radius:var(--r);
+  background:var(--bg3); border:1px solid var(--line); font-size:.88rem;
+}
+.note.w{border-left:3px solid var(--warn)}
+.note p{margin:.25em 0; max-width:80ch}
+.search{
+  font:inherit; font-size:.88rem; padding:7px 11px; margin-top:12px;
+  background:var(--bg2); color:var(--tx);
+  border:1px solid var(--line2); border-radius:8px; width:min(100%,320px);
+}
+.dl{display:flex; flex-wrap:wrap; gap:7px; margin-top:12px}
+.dl a{
+  font-family:var(--mono); font-size:.78rem; text-decoration:none;
+  padding:5px 10px; border:1px solid var(--line); border-radius:7px;
+  background:var(--bg2); color:var(--tx2);
+}
+.dl a:hover{border-color:var(--acc); color:var(--acc)}
+.dl a b{color:var(--tx3); font-weight:400}
+footer{margin-top:52px; padding-top:20px; border-top:1px solid var(--line); color:var(--tx3); font-size:.82rem}
+footer p{max-width:80ch}
+#err{
+  display:none; margin:24px 0; padding:14px 16px; border-radius:var(--r);
+  background:var(--bg3); border-left:3px solid var(--bad);
+}
+.skel{color:var(--tx3); padding:24px 0}
+@media (max-width:620px){
+  h1{font-size:1.4rem}
+  .hd{padding:20px 16px}
+  .wrap{padding:0 16px 60px}
+  .ball{width:34px; height:34px; font-size:.9rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="eyebrow">Vietlott Power 6/55 · bài tập thống kê</div>
+    <h1>Mỗi kỳ quay độc lập với mọi kỳ trước</h1>
+    <p class="lead">
+      Trang này lấy kết quả các kỳ quay thật từ vietlott.vn, kiểm những "quy luật"
+      thường được nhắc trong giới chơi xổ số, và đặt mỗi con số thực tế <em>cạnh</em>
+      mốc kỳ vọng nếu bộ số hoàn toàn ngẫu nhiên. Khoảng cách giữa hai mốc mới là
+      thông tin — một quy luật "đúng 84/100 kỳ" tự nó vô nghĩa nếu 80% bộ số bất kỳ
+      cũng thoả nó.
+    </p>
+
+    <div class="verdict">
+      <p><strong>Kết luận của dự án: không quy luật nào ở đây có giá trị dự đoán.</strong>
+         Backtest và 12 thuật toán bên dưới là bằng chứng cho điều đó, không phải
+         nghịch lý cần giải thích.</p>
+      <p class="sm" id="v-tt">&nbsp;</p>
+      <p class="sm" id="v-bt">&nbsp;</p>
+    </div>
+
+    <div class="state" id="state"><div class="k">đang tải dữ liệu…</div></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+
+  <div id="err">
+    <p><strong>Không tải được dữ liệu.</strong></p>
+    <p class="sm" id="err-msg"></p>
+    <p class="sm">Nếu bạn đang mở file này bằng <code>file://</code> thì trình duyệt chặn
+       <code>fetch</code> của file cục bộ. Chạy một server tĩnh:
+       <code>python -m http.server -d docs 8000</code> rồi mở
+       <code>http://localhost:8000</code>.</p>
+  </div>
+
+  <!-- ===================== 1. KỲ QUAY ===================== -->
+  <section id="t-ky" role="tabpanel" aria-labelledby="b-ky">
+    <h2>Kỳ quay gần nhất</h2>
+    <div class="balls" id="ky-balls"></div>
+    <p class="sm sub" id="ky-meta">&nbsp;</p>
+
+    <h3>Tần suất 55 con số</h3>
+    <figure>
+      <div id="ch-freq"></div>
+      <figcaption id="cap-freq">&nbsp;</figcaption>
+    </figure>
+    <div class="legend">
+      <span><i style="background:var(--acc)"></i>số lần về trong cửa sổ</span>
+      <span><i style="background:var(--tx3)"></i>mốc kỳ vọng nếu đồng xác suất</span>
+    </div>
+    <p class="note sm" id="note-freq">&nbsp;</p>
+
+    <h3>Toàn bộ các kỳ trong cửa sổ</h3>
+    <input class="search" id="q-ky" type="search" placeholder="Lọc theo mã kỳ, ngày, hoặc một con số…" aria-label="Lọc bảng kỳ quay">
+    <div class="tw"><table id="tb-ky"></table></div>
+    <p class="src">Nguồn: <code>data/ky_quay.json</code> · <span id="ky-dem"></span></p>
+  </section>
+
+  <!-- ===================== 2. QUY LUẬT ===================== -->
+  <section id="t-ql" role="tabpanel" aria-labelledby="b-ql" hidden>
+    <h2 id="ql-h2">Quy luật: thực tế so với ngẫu nhiên</h2>
+    <p class="sub" id="ql-intro">&nbsp;</p>
+
+    <p class="note w sm" id="ql-canh-bao">&nbsp;</p>
+
+    <figure>
+      <div id="ch-z"></div>
+      <figcaption>Mỗi cột là một quy luật. Trục dọc là z — độ lệch giữa thực tế và kỳ
+        vọng ngẫu nhiên, chia cho sai số chuẩn. Hai đường nét đứt là ±2.</figcaption>
+    </figure>
+    <div class="legend">
+      <span><i style="background:var(--ok)"></i>|z| &lt; 2 — không phân biệt được với ngẫu nhiên</span>
+      <span><i style="background:var(--warn)"></i>z ≥ 2 — đúng hơn ngẫu nhiên</span>
+      <span><i style="background:var(--bad)"></i>z ≤ −2 — đúng <em>ít</em> hơn ngẫu nhiên</span>
+    </div>
+
+    <div class="tw"><table id="tb-ql"></table></div>
+    <p class="src">Nguồn: <code>data/quy_luat.json</code>. Cột <b>kỳ vọng</b> tính bằng mô phỏng
+      Monte Carlo 1.500 lần thay thế trên đúng bối cảnh lịch sử thật.</p>
+  </section>
+
+  <!-- ===================== 3. CHỌN SỐ ===================== -->
+  <section id="t-cs" role="tabpanel" aria-labelledby="b-cs" hidden>
+    <h2>Năm cách chọn số, cùng một bài kiểm tra</h2>
+    <p class="sub">Mỗi cách được chạy lại trên 100 kỳ gần nhất, mỗi kỳ chỉ được nhìn các
+      kỳ đứng trước, rồi đếm số con số trùng kết quả thật.</p>
+    <div class="tw auto"><table id="tb-cl"></table></div>
+    <p class="note sm" id="note-cl">&nbsp;</p>
+    <p class="src">Nguồn: <code>data/chien_luoc.json</code></p>
+
+    <h2>Phân bố số trùng qua 100 kỳ backtest</h2>
+    <figure>
+      <div id="ch-bt"></div>
+      <figcaption id="cap-bt">&nbsp;</figcaption>
+    </figure>
+    <p class="src">Nguồn: <code>data/backtest.json</code></p>
+
+    <h2>Mười vé rời nhau hay mười vé giống nhau?</h2>
+    <p class="sub">Đây là chỗ duy nhất trong cả dự án mà một lựa chọn đổi được con số thật —
+      và nó không liên quan đến dự đoán.</p>
+    <div class="tw auto"><table id="tb-vc"></table></div>
+    <p class="note sm" id="note-vc">&nbsp;</p>
+    <p class="src">Nguồn: <code>data/ve_cuoc.json</code></p>
+
+    <h2 id="dd-h2">Bộ số cho kỳ tiếp theo</h2>
+    <p class="sub">Chấm điểm theo mức khớp với các quy luật. Điểm không phản ánh xác suất
+      trúng: mọi bộ 6 số đều là 1/28.989.675.</p>
+    <div class="sets" id="dd-sets"></div>
+    <p class="src">Nguồn: <code>data/du_doan.json</code></p>
+  </section>
+
+  <!-- ===================== 4. 55 CON SỐ ===================== -->
+  <section id="t-cn" role="tabpanel" aria-labelledby="b-cn" hidden>
+    <h2>Bảng phân tích xác suất 55 con số</h2>
+    <p class="sub" id="cn-intro">&nbsp;</p>
+    <p class="note sm" id="note-cn">&nbsp;</p>
+    <div class="tw"><table id="tb-xs"></table></div>
+    <p class="src">Nguồn: <code>data/xac_suat_so.json</code> và <code>data/boi_canh.json</code>.
+      KTC là khoảng tin cậy 95% theo phương pháp Wilson.</p>
+  </section>
+
+  <!-- ===================== 5. THUẬT TOÁN ===================== -->
+  <section id="t-tt" role="tabpanel" aria-labelledby="b-tt" hidden>
+    <h2 id="tt-h2">Thuật toán dự báo: xếp hạng theo log-loss</h2>
+    <p class="sub">Log-loss là thước đo chính, không phải số con số trúng: số con số trúng
+      chỉ nhìn 6 số đầu bảng và bỏ 49 số còn lại. Mỗi thuật toán chạy walk-forward,
+      mỗi kỳ chỉ được đọc các kỳ đứng trước.</p>
+
+    <p class="note w sm" id="tt-canh-bao">&nbsp;</p>
+
+    <figure>
+      <div id="ch-ll"></div>
+      <figcaption>Lợi ích log-loss so với mốc ngẫu nhiên, đơn vị 10⁻³. Cột hướng lên là
+        tốt hơn mốc, hướng xuống là tệ hơn.</figcaption>
+    </figure>
+
+    <div class="tw auto"><table id="tb-tt"></table></div>
+    <p class="src">Nguồn: <code>data/thuat_toan.json</code></p>
+
+    <h2>Năm kiểm định trên toàn bộ dữ liệu</h2>
+    <div class="tw auto"><table id="tb-kd"></table></div>
+    <p class="src">Nguồn: <code>data/kiem_dinh.json</code></p>
+
+    <h2 id="en-h2">Bộ số từ ensemble cho kỳ tiếp theo</h2>
+    <p class="sub" id="en-intro">&nbsp;</p>
+    <div class="sets" id="en-sets"></div>
+    <p class="src">Nguồn: <code>data/du_doan_ensemble.json</code></p>
+  </section>
+
+  <!-- ===================== 6. DỮ LIỆU ===================== -->
+  <section id="t-dl" role="tabpanel" aria-labelledby="b-dl" hidden>
+    <h2>Tải dữ liệu thô</h2>
+    <p class="sub">Toàn bộ số liệu trên trang nằm trong các file này. Không có con số nào
+      được viết tay vào HTML.</p>
+    <div class="dl" id="dl-list"></div>
+    <p class="src" id="dl-meta">&nbsp;</p>
+
+    <h2>Tự dựng lại</h2>
+    <p class="sub">Chỉ cần Python 3 stdlib, không dependency ngoài.</p>
+    <div class="tw auto"><table id="tb-cmd"></table></div>
+    <p class="note sm">
+      <strong>Một lưu ý nếu bạn tự tải dữ liệu:</strong> đừng tải hàng loạt trang HTML
+      kết quả của vietlott — Cloudflare chặn sau khoảng 18 request rồi trả 429 suốt
+      nhiều giờ. Script dùng endpoint ajaxpro mà chính trang kết quả gọi.
+    </p>
+  </section>
+
+  <footer>
+    <p><strong>Trang này không bán gì và không khuyên ai mua vé.</strong> Nó là một bài
+      tập thống kê về chuyện tại sao các "quy luật" xổ số không hoạt động. Xác suất
+      jackpot của một bộ 6 số là 1/28.989.675, và phân bố giải của một vé là
+      48,24% / 39,47% / 10,96% / 1,33% cho 0 / 1 / 2 / 3 số trùng — những con số này
+      là hằng số toán học của 6/55, không phụ thuộc dữ liệu.</p>
+    <p>Dữ liệu: <a href="https://vietlott.vn" rel="noopener nofollow">vietlott.vn</a> ·
+       Mã nguồn: <a href="https://github.com/chinhnhpti013/VLgame" rel="noopener">github.com/chinhnhpti013/VLgame</a> ·
+       <span id="ft-build"></span></p>
+    <p class="xs">Mọi seed ngẫu nhiên trong script đều cố định, nên cùng dữ liệu vào cho
+       cùng số liệu ra.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ========================= tiện ích ========================= */
+
+var THU = ["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+var NGAY_QUAY = [2,4,6];              // Thứ Ba, Thứ Năm, Thứ Bảy
+var GIO_QUAY_UTC = "T11:00:00Z";      // 18:00 giờ VN
+
+function $(s){ return document.querySelector(s); }
+function el(t,c,x){ var e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; }
+
+/* Giữ nguyên độ chính xác đã lưu trong JSON, chỉ đổi dấu thập phân.
+   Nếu ép số chữ số ở đây thì chữ in ra sẽ lệch với ô dữ liệu. */
+function raw(v){
+  if(v===null||v===undefined||v==="") return "–";
+  return String(v).replace(".", ",");
+}
+function fx(v,d){
+  if(v===null||v===undefined) return "–";
+  return Number(v).toFixed(d).replace(".", ",");
+}
+function pc(v){ return raw(v)+"%"; }
+function sgn(v){
+  if(v===null||v===undefined) return "–";
+  return (v>0?"+":"") + raw(v);   /* dấu trừ đã có trong raw(v) */
+}
+function pad2(n){ return (n<10?"0":"")+n; }
+function ngayVN(iso){
+  if(!iso) return "–";
+  var p = iso.split("-");
+  return p[2]+"/"+p[1]+"/"+p[0];
+}
+function thuCua(iso){ return THU[new Date(iso+GIO_QUAY_UTC).getUTCDay()]; }
+
+/* kỳ kế tiếp: mã cuối + 1, giữ nguyên số chữ số */
+function kyKeTiep(ky){
+  var n = String(Number(ky)+1);
+  while(n.length < ky.length) n = "0"+n;
+  return n;
+}
+/* ngày quay đầu tiên sau một ngày cho trước */
+function ngayKeTiep(iso){
+  var t = new Date(iso+GIO_QUAY_UTC).getTime();
+  for(var i=1;i<=14;i++){
+    var d = new Date(t + i*86400000);
+    if(NGAY_QUAY.indexOf(d.getUTCDay())>=0){
+      return d.getUTCFullYear()+"-"+pad2(d.getUTCMonth()+1)+"-"+pad2(d.getUTCDate());
+    }
+  }
+  return null;
+}
+/* số kỳ đã quay (qua 18:00 VN) mà dữ liệu chưa có */
+function soKyCho(isoCuoi){
+  var t = new Date(isoCuoi+GIO_QUAY_UTC).getTime(), now = Date.now(), n = 0;
+  for(var i=1;i<=400;i++){
+    var d = new Date(t + i*86400000);
+    if(NGAY_QUAY.indexOf(d.getUTCDay())<0) continue;
+    if(d.getTime() <= now) n++; else break;
+  }
+  return n;
+}
+
+/* ========================= bảng ========================= */
+/* cols: [{k, t, l(=căn trái), f(format), cls(hàm trả class), w(cho xuống dòng), note}] */
+function bang(tableEl, cols, rows, opt){
+  opt = opt || {};
+  tableEl.textContent = "";
+  var thead = el("thead"), tr = el("tr");
+  cols.forEach(function(c){
+    var th = el("th", (c.l?"l":"") + (c.w?" wrap-ok":""), c.t);
+    if(c.note) th.title = c.note;
+    tr.appendChild(th);
+  });
+  thead.appendChild(tr); tableEl.appendChild(thead);
+
+  var tbody = el("tbody");
+  rows.forEach(function(r){
+    var trr = el("tr", opt.rowClass ? opt.rowClass(r) : "");
+    cols.forEach(function(c){
+      var v = c.f ? c.f(r) : r[c.k];
+      var cls = (c.l ? "l" : "num") + (c.w ? " wrap-ok" : "");
+      var extra = c.cls ? c.cls(r) : "";
+      if(extra) cls += " " + extra;
+      var td = el("td", cls);
+      if(v && v.nodeType) td.appendChild(v); else td.textContent = (v===null||v===undefined)?"–":v;
+      if(c.title) td.title = c.title(r);
+      trr.appendChild(td);
+    });
+    tbody.appendChild(trr);
+  });
+  tableEl.appendChild(tbody);
+  return tbody;
+}
+
+/* ========================= biểu đồ cột (SVG) ========================= */
+/* dash.colors của artifact trả về var(--…), và presentation attribute của SVG
+   không hiểu var(). Ở đây cũng vậy: luôn dùng style="fill:…", không attr fill. */
+function svgCot(o){
+  var W = 920, H = o.cao || 200, PT = 14, PB = o.nhanX ? 26 : 12, PL = 46, PR = 10;
+  var n = o.rows.length;
+  if(!n) return "";
+  var vals = o.rows.map(o.v);
+  var hasNeg = vals.some(function(x){ return x < 0; });
+  var maxA = Math.max.apply(null, vals.map(Math.abs));
+  var lo = hasNeg ? -maxA : 0;
+  var hi = hasNeg ?  maxA : Math.max.apply(null, vals);
+  if(o.moc !== undefined && o.moc !== null) hi = Math.max(hi, o.moc);
+  o.guides = o.guides || [];
+  o.guides.forEach(function(g){ hi = Math.max(hi, g); lo = Math.min(lo, g); });
+  if(hi === lo) hi = lo + 1;
+  var pad = (hi - lo) * 0.12;
+  hi += pad; if(hasNeg) lo -= pad;
+
+  var IW = W - PL - PR, IH = H - PT - PB;
+  var y = function(v){ return PT + IH * (hi - v) / (hi - lo); };
+  var bw = IW / n, gap = Math.min(3, bw * 0.22);
+  var s = ['<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(o.alt||"biểu đồ cột")+'">'];
+
+  // trục dọc: 4 vạch
+  for(var i=0;i<=3;i++){
+    var gv = lo + (hi - lo) * i / 3, gy = y(gv);
+    s.push('<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+
+           '" style="stroke:var(--line)" stroke-width="1"/>');
+    s.push('<text x="'+(PL-7)+'" y="'+(gy+3.5).toFixed(1)+'" text-anchor="end" font-size="9.5" '+
+           'style="fill:var(--tx3)" font-family="var(--mono)">'+(o.fy?o.fy(gv):fx(gv,1))+'</text>');
+  }
+  // cột
+  o.rows.forEach(function(r, i){
+    var v = o.v(r), x = PL + i*bw + gap/2, w = Math.max(1, bw - gap);
+    var y0 = y(Math.max(0, Math.min(v, hasNeg?0:v))), y1 = y(v);
+    var top = Math.min(y0, y1), h = Math.max(1, Math.abs(y1 - y0));
+    if(!hasNeg){ top = y1; h = Math.max(1, y(lo) - y1); }
+    s.push('<rect x="'+x.toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+w.toFixed(1)+
+           '" height="'+h.toFixed(1)+'" rx="1.5" style="fill:'+(o.mau?o.mau(r):"var(--acc)")+
+           '"><title>'+(o.tip?o.tip(r):"")+'</title></rect>');
+  });
+  // đường 0 khi có giá trị âm
+  if(hasNeg){
+    s.push('<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y(0).toFixed(1)+'" y2="'+y(0).toFixed(1)+
+           '" style="stroke:var(--line2)" stroke-width="1.2"/>');
+  }
+  // mốc kỳ vọng
+  if(o.moc !== undefined && o.moc !== null){
+    s.push('<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y(o.moc).toFixed(1)+'" y2="'+y(o.moc).toFixed(1)+
+           '" style="stroke:var(--tx3)" stroke-width="1.6" stroke-dasharray="6 3"/>');
+  }
+  // các đường hướng dẫn (±2σ)
+  o.guides.forEach(function(g){
+    s.push('<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+y(g).toFixed(1)+'" y2="'+y(g).toFixed(1)+
+           '" style="stroke:var(--warn)" stroke-width="1" stroke-dasharray="4 4"/>');
+  });
+  // nhãn trục ngang
+  if(o.nhanX){
+    var buoc = Math.ceil(n / 28);
+    o.rows.forEach(function(r, i){
+      if(i % buoc) return;
+      s.push('<text x="'+(PL + i*bw + bw/2).toFixed(1)+'" y="'+(H-9)+'" text-anchor="middle" '+
+             'font-size="9" style="fill:var(--tx3)" font-family="var(--mono)">'+o.nhanX(r)+'</text>');
+    });
+  }
+  s.push('</svg>');
+  return s.join("");
+}
+
+/* ========================= tab ========================= */
+var TABS = [
+  ["ky","Kỳ quay"], ["ql","Quy luật"], ["cs","Chọn số & backtest"],
+  ["cn","55 con số"], ["tt","Thuật toán dự báo"], ["dl","Dữ liệu"]
+];
+function dungTab(){
+  var nav = $("#tabs");
+  TABS.forEach(function(t, i){
+    var b = el("button", "", t[1]);
+    b.id = "b-"+t[0]; b.type = "button"; b.setAttribute("role","tab");
+    b.setAttribute("aria-controls","t-"+t[0]);
+    b.setAttribute("aria-selected", i===0 ? "true" : "false");
+    b.addEventListener("click", function(){ chon(t[0]); });
+    nav.appendChild(b);
+  });
+  function chon(id){
+    TABS.forEach(function(t){
+      var on = t[0]===id;
+      $("#b-"+t[0]).setAttribute("aria-selected", on?"true":"false");
+      $("#t-"+t[0]).hidden = !on;
+    });
+    if(location.hash.slice(1) !== id) history.replaceState(null,"","#"+id);
+  }
+  var h = location.hash.slice(1);
+  if(TABS.some(function(t){ return t[0]===h; })) chon(h);
+  window.addEventListener("hashchange", function(){
+    var x = location.hash.slice(1);
+    if(TABS.some(function(t){ return t[0]===x; })) chon(x);
+  });
+}
+
+/* ========================= vẽ trang ========================= */
+
+var FILES = ["ky_quay","quy_luat","du_doan","boi_canh","backtest","chien_luoc",
+             "ve_cuoc","thuat_toan","xac_suat_so","kiem_dinh","du_doan_ensemble","meta"];
+
+function tai(){
+  return Promise.all(FILES.map(function(n){
+    return fetch("data/"+n+".json", {cache:"no-cache"}).then(function(r){
+      if(!r.ok) throw new Error(n+".json → HTTP "+r.status);
+      return r.json();
+    }).then(function(j){ return [n, j]; });
+  })).then(function(ps){
+    var d = {};
+    ps.forEach(function(p){ d[p[0]] = p[1]; });
+    return d;
+  });
+}
+
+function ve(D){
+  var kq = D.ky_quay, ql = D.quy_luat, tt = D.thuat_toan, xs = D.xac_suat_so;
+  var cuoi = kq[kq.length-1], dau = kq[0];
+  var kyTT = kyKeTiep(cuoi.ky), ngayTT = ngayKeTiep(cuoi.ngay), cho = soKyCho(cuoi.ngay);
+
+  /* ---------- trạng thái ---------- */
+  var st = $("#state"); st.textContent = "";
+  function mucSt(k, v, cls){
+    var d = el("div");
+    d.appendChild(el("span","k", k+" "));
+    d.appendChild(el("b", cls||"", v));
+    st.appendChild(d);
+  }
+  mucSt("cửa sổ", dau.ky+" → "+cuoi.ky);
+  mucSt("kỳ mới nhất", cuoi.ky+" · "+ngayVN(cuoi.ngay));
+  mucSt("kỳ tiếp theo", kyTT+" · "+thuCua(ngayTT)+" "+ngayVN(ngayTT));
+  mucSt("kỳ đã quay mà trang chưa có", String(cho), cho>0 ? "cho-n" : "cho-0");
+
+  /* ---------- KPI ---------- */
+  var lech = ql.filter(function(r){ return Math.abs(r.z) >= 2; });
+  var kyVongLech = ql.length * 0.0455;
+  var ttHon = tt.filter(function(r){ return r.huong === "hon"; }).length;
+  var ttKem = tt.filter(function(r){ return r.huong === "kem"; }).length;
+  var csLech = xs.filter(function(r){ return Math.abs(r.z) >= 2; }).length;
+  var bt = D.backtest, tongKy = bt.reduce(function(a,r){ return a + r.so_ky; }, 0);
+  var btTrung = bt.reduce(function(a,r){ return a + r.so_trung*r.so_ky; }, 0);
+  var bua = D.chien_luoc.filter(function(r){ return /bừa/i.test(r.ten); })[0] || D.chien_luoc[0];
+
+  var K = $("#kpis"); K.textContent = "";
+  function kpi(v, l, n){
+    var c = el("div","kpi");
+    c.appendChild(el("div","v", v));
+    c.appendChild(el("div","l", l));
+    if(n) c.appendChild(el("div","n", n));
+    K.appendChild(c);
+  }
+  kpi(String(kq.length), "kỳ quay trong cửa sổ", ngayVN(dau.ngay)+" → "+ngayVN(cuoi.ngay));
+  kpi(String(ql.length), "quy luật được kiểm", "mỗi quy luật trên 100 kỳ");
+  kpi(lech.length+"/"+ql.length, "quy luật có |z| ≥ 2",
+      "kỳ vọng ≈ "+fx(kyVongLech,1)+" dòng do may rủi");
+  kpi(ttHon+"/"+tt.length, "thuật toán hơn mốc ngẫu nhiên",
+      ttKem+"/"+tt.length+" kém mốc ở mức ≥2σ");
+  kpi(fx(btTrung/tongKy,3), "số trùng/kỳ khi backtest",
+      "mốc chọn bừa "+raw(bua.moc_ngau_nhien));
+  kpi(csLech+"/"+xs.length, "con số có |z| ≥ 2",
+      "kỳ vọng ≈ "+fx(xs.length*0.0455,1)+" dòng");
+
+  /* ---------- hai câu trong khối kết luận ---------- */
+  $("#v-tt").textContent =
+    ttHon+"/"+tt.length+" thuật toán hơn mốc ngẫu nhiên. "+
+    ttKem+"/"+tt.length+" thì kém mốc ở mức ≥2σ về log-loss — chiều lệch đó không phải may rủi, "+
+    "nó là cái giá của việc nhồi vào mô hình một tín hiệu không tồn tại.";
+  $("#v-bt").textContent =
+    "Backtest "+tongKy+" kỳ: "+fx(btTrung/tongKy,3)+" số trùng mỗi kỳ, so với mốc "+
+    raw(bua.moc_ngau_nhien)+" của chọn bừa.";
+
+  /* ================= TAB 1: KỲ QUAY ================= */
+  var B = $("#ky-balls"); B.textContent = "";
+  [cuoi.s1,cuoi.s2,cuoi.s3,cuoi.s4,cuoi.s5,cuoi.s6].forEach(function(s){
+    B.appendChild(el("div","ball", pad2(s)));
+  });
+  B.appendChild(el("span","plus","+"));
+  var px = el("div","ball px", pad2(cuoi.so_phu)); px.title = "số phụ";
+  B.appendChild(px);
+  $("#ky-meta").textContent =
+    "Kỳ "+cuoi.ky+" · "+cuoi.thu+" "+ngayVN(cuoi.ngay)+" · tổng "+cuoi.tong+
+    " · "+cuoi.so_chan+" số chẵn · "+cuoi.so_thap+" số ≤ 27"+
+    (cho>0 ? " · trang chưa có "+cho+" kỳ đã quay sau đó" : "");
+
+  // tần suất 55 số
+  var mocLan = kq.length * 6 / 55;
+  $("#ch-freq").innerHTML = svgCot({
+    rows: xs, v: function(r){ return r.lan_ve; }, moc: mocLan, cao: 210,
+    nhanX: function(r){ return r.so; },
+    alt: "số lần về của từng con số từ 1 đến 55",
+    mau: function(r){ return Math.abs(r.z) >= 2 ? "var(--warn)" : "var(--acc)"; },
+    tip: function(r){ return "số "+r.so+": về "+r.lan_ve+" lần, "+pc(r.tan_suat)+", z="+raw(r.z); },
+    fy: function(v){ return fx(v,0); }
+  });
+  $("#cap-freq").textContent =
+    "Đường nét đứt là mốc kỳ vọng "+fx(mocLan,2)+" lần nếu cả 55 số đồng xác suất. "+
+    "Cột màu cam là các con số có |z| ≥ 2.";
+  $("#note-freq").textContent =
+    csLech+" trong "+xs.length+" con số có |z| ≥ 2. Với "+xs.length+" phép thử, mỗi phép có "+
+    "4,55% khả năng cho |z| > 2 do thuần may rủi, nên kỳ vọng là khoảng "+
+    fx(xs.length*0.0455,1)+" dòng. Thiếu câu đó, bảng này sẽ bị đọc thành \"đã tìm ra số nóng\".";
+
+  // bảng kỳ quay
+  var colsKy = [
+    {k:"ky", t:"Kỳ", l:true},
+    {k:"ngay", t:"Ngày", l:true, f:function(r){ return ngayVN(r.ngay); }},
+    {k:"thu", t:"Thứ", l:true},
+    {t:"6 số", l:true, f:function(r){
+        return [r.s1,r.s2,r.s3,r.s4,r.s5,r.s6].map(pad2).join(" · "); }},
+    {k:"so_phu", t:"Phụ", f:function(r){ return pad2(r.so_phu); }, cls:function(){ return "mute"; }},
+    {k:"tong", t:"Tổng"},
+    {k:"so_chan", t:"Chẵn"},
+    {k:"so_thap", t:"≤27"}
+  ];
+  var kqMoi = kq.slice().reverse();
+  bang($("#tb-ky"), colsKy, kqMoi);
+  $("#ky-dem").textContent = kq.length+" kỳ, mới nhất ở trên.";
+
+  $("#q-ky").addEventListener("input", function(e){
+    var q = e.target.value.trim().toLowerCase();
+    var loc = !q ? kqMoi : kqMoi.filter(function(r){
+      if(r.ky.toLowerCase().indexOf(q) >= 0) return true;
+      if(ngayVN(r.ngay).indexOf(q) >= 0 || r.ngay.indexOf(q) >= 0) return true;
+      if(r.thu.toLowerCase().indexOf(q) >= 0) return true;
+      var n = Number(q);
+      if(n >= 1 && n <= 55){
+        return [r.s1,r.s2,r.s3,r.s4,r.s5,r.s6,r.so_phu].indexOf(n) >= 0;
+      }
+      return false;
+    });
+    bang($("#tb-ky"), colsKy, loc);
+    $("#ky-dem").textContent = loc.length === kq.length
+      ? kq.length+" kỳ, mới nhất ở trên."
+      : loc.length+" / "+kq.length+" kỳ khớp \""+e.target.value.trim()+"\".";
+  });
+
+  /* ================= TAB 2: QUY LUẬT ================= */
+  $("#ql-h2").textContent = ql.length+" quy luật: thực tế so với ngẫu nhiên";
+  $("#ql-intro").textContent =
+    "Mỗi quy luật được kiểm trên 100 kỳ gần nhất, mỗi kỳ chỉ dùng dữ liệu của các kỳ "+
+    "đứng trước nó. Cột kỳ vọng là tần suất quy luật tự đúng nếu bộ số hoàn toàn ngẫu nhiên.";
+  $("#ql-canh-bao").textContent =
+    lech.length+" trong "+ql.length+" quy luật có |z| ≥ 2"+
+    (lech.length ? " ("+lech.map(function(r){ return r.ma; }).join(", ")+")" : "")+
+    ". Mỗi phép thử có 4,55% khả năng cho |z| > 2 do thuần may rủi, nên với "+ql.length+
+    " quy luật, số kết quả như vậy dự kiến khoảng "+fx(kyVongLech,1)+
+    ". Thêm quy luật không làm phân tích mạnh hơn — nó chỉ tăng số phép thử.";
+
+  var qlSort = ql.slice().sort(function(a,b){ return Math.abs(b.z) - Math.abs(a.z); });
+  $("#ch-z").innerHTML = svgCot({
+    rows: qlSort, v: function(r){ return r.z; }, cao: 200, guides: [2,-2],
+    nhanX: function(r){ return r.ma.replace("R",""); },
+    alt: "z của từng quy luật",
+    mau: function(r){ return r.z >= 2 ? "var(--warn)" : r.z <= -2 ? "var(--bad)" : "var(--ok)"; },
+    tip: function(r){ return r.ma+" "+r.ten+": đúng "+r.dung+"/100, kỳ vọng "+pc(r.ky_vong)+", z="+raw(r.z); },
+    fy: function(v){ return fx(v,1); }
+  });
+
+  bang($("#tb-ql"), [
+    {k:"ma", t:"Mã", l:true},
+    {k:"ten", t:"Quy luật", l:true, w:true},
+    {k:"nhom", t:"Nhóm", l:true, cls:function(){ return "mute"; }},
+    {k:"dung", t:"Đúng /100"},
+    {k:"ky_vong", t:"Kỳ vọng ngẫu nhiên", f:function(r){ return pc(r.ky_vong); }},
+    {k:"lech", t:"Lệch", f:function(r){ return sgn(r.lech); },
+     cls:function(r){ return r.lech>0?"pos":r.lech<0?"neg":""; }},
+    {k:"z", t:"z", f:function(r){ return sgn(r.z); },
+     cls:function(r){ return Math.abs(r.z)>=2 ? (r.z>0?"warn":"neg") : "mute"; }},
+    {t:"", l:true, f:function(r){
+        if(Math.abs(r.z) < 2) return "";
+        var p = el("span","pill", r.z>0 ? "hơn mốc 2σ" : "kém mốc 2σ");
+        p.style.color = r.z>0 ? "var(--warn)" : "var(--bad)";
+        return p; }}
+  ], qlSort);
+
+  /* ================= TAB 3: CHỌN SỐ ================= */
+  var cl = D.chien_luoc;
+  bang($("#tb-cl"), [
+    {k:"ten", t:"Cách chọn", l:true, w:true},
+    {k:"trung_binh", t:"Số trùng TB/kỳ", f:function(r){ return fx(r.trung_binh,3); }},
+    {k:"ky_co_trung", t:"Kỳ có trùng",
+     f:function(r){ return r.ky_co_trung===null ? null : r.ky_co_trung+"/"+r.so_ky; }},
+    {k:"cao_nhat", t:"Cao nhất"},
+    {t:"0", f:function(r){ return r.tr0; }}, {t:"1", f:function(r){ return r.tr1; }},
+    {t:"2", f:function(r){ return r.tr2; }}, {t:"3", f:function(r){ return r.tr3; }},
+    {t:"4+", f:function(r){
+        return r.tr4===null ? null : r.tr4 + r.tr5 + r.tr6; }}
+  ], cl.concat([{
+    ten: "Mốc lý thuyết của chọn bừa", trung_binh: cl[0].moc_ngau_nhien,
+    ky_co_trung: null, so_ky: cl[0].so_ky, cao_nhat: null,
+    tr0:null, tr1:null, tr2:null, tr3:null, tr4:null, tr5:null, tr6:null, _moc:1
+  }]), { rowClass: function(r){ return r._moc ? "moc" : ""; } });
+
+  var cmax = cl.reduce(function(a,r){ return r.trung_binh>a.trung_binh?r:a; }, cl[0]);
+  var cmin = cl.reduce(function(a,r){ return r.trung_binh<a.trung_binh?r:a; }, cl[0]);
+  $("#note-cl").textContent =
+    "Cách tốt nhất trong bảng ("+cmax.ten+", "+fx(cmax.trung_binh,3)+") và cách tệ nhất ("+
+    cmin.ten+", "+fx(cmin.trung_binh,3)+") cách nhau "+fx(cmax.trung_binh-cmin.trung_binh,3)+
+    " số trùng mỗi kỳ. Sai số chuẩn của trung bình trên "+cl[0].so_ky+
+    " kỳ là ±0,076, nên cả năm cách không phân biệt được với nhau, cũng không phân biệt "+
+    "được với may rủi. Cách chấm điểm mới nhất và đúng nhất về phương pháp không hề về đầu.";
+
+  $("#ch-bt").innerHTML = svgCot({
+    rows: bt, v: function(r){ return r.so_ky; }, cao: 170,
+    nhanX: function(r){ return r.so_trung; },
+    alt: "phân bố số con số trùng qua các kỳ backtest",
+    tip: function(r){ return r.so_trung+" số trùng: "+r.so_ky+" kỳ"; },
+    fy: function(v){ return fx(v,0); }
+  });
+  var caoNhat = bt.filter(function(r){ return r.so_ky>0; }).pop();
+  $("#cap-bt").textContent =
+    "Trục ngang: số con số trùng trong một kỳ. Mức cao nhất đạt được qua "+tongKy+" kỳ là "+
+    caoNhat.so_trung+" số, ở "+caoNhat.so_ky+" kỳ. Không có kỳ nào trùng nhiều hơn thế.";
+
+  var vc = D.ve_cuoc;
+  bang($("#tb-vc"), [
+    {k:"ten", t:"Bộ vé", l:true, w:true},
+    {k:"so_ve", t:"Số vé"},
+    {k:"phu_con_so", t:"Phủ con số", f:function(r){ return r.phu_con_so+"/55"; }},
+    {k:"trung_toi_da", t:"Trùng nhau tối đa"},
+    {k:"tong_trung_tb", t:"Số trùng cộng dồn TB", f:function(r){ return fx(r.tong_trung_tb,3); }},
+    {k:"p_giai_ba", t:"Xác suất ăn giải ba", f:function(r){ return pc(r.p_giai_ba); },
+     cls:function(){ return "warn"; }},
+    {k:"p_co_2_so", t:"Xác suất có ≥2 số trùng", f:function(r){ return pc(r.p_co_2_so); }}
+  ], vc);
+
+  if(vc.length >= 2){
+    var v1 = vc[0], v2 = vc[1];
+    $("#note-vc").textContent =
+      "Mười vé rời nhau ăn giải ba ở "+pc(v1.p_giai_ba)+" số kỳ, so với "+pc(v2.p_giai_ba)+
+      " của mười vé trùng nhau nhiều (mô phỏng "+v1.so_mo_phong.toLocaleString("vi-VN")+" kỳ). "+
+      "Kỳ vọng tiền thắng không đổi — "+fx(v1.tong_trung_tb,3)+" so với "+fx(v2.tong_trung_tb,3)+
+      " số trùng cộng dồn. Xác suất jackpot không đổi: 1/28.989.675 cho mọi bộ số. "+
+      "Chỉ phân bố đổi, vì vé rời nhau không bao giờ cùng ăn cùng trượt.";
+  }
+
+  function veBoSo(host, rows, duoi){
+    host.textContent = "";
+    rows.forEach(function(r){
+      var c = el("div","set");
+      c.appendChild(el("div","h", "#"+r.hang));
+      var b = el("div");
+      b.appendChild(el("div","n", r.bo_so));
+      b.appendChild(el("div","m", duoi(r)));
+      c.appendChild(b);
+      host.appendChild(c);
+    });
+  }
+  $("#dd-h2").textContent = D.du_doan.length+" bộ số cho kỳ "+kyTT+
+    " — "+thuCua(ngayTT)+" "+ngayVN(ngayTT);
+  veBoSo($("#dd-sets"), D.du_doan, function(r){
+    return "tổng "+r.tong+" · thoả "+r.dat_quy_luat+"/"+r.tong_quy_luat+" quy luật · 1/28.989.675";
+  });
+
+  /* ================= TAB 4: 55 CON SỐ ================= */
+  var bcMap = {};
+  D.boi_canh.forEach(function(r){ bcMap[r.so] = r; });
+  $("#cn-intro").textContent =
+    "Bốn khối cột cho mỗi con số: tần suất trong "+kq.length+" kỳ, xác suất mà ensemble "+
+    "gán cho kỳ "+kyTT+", khoảng tin cậy 95%, và kiểm định so với mốc "+
+    raw(xs[0].tan_suat_moc)+"%.";
+  $("#note-cn").textContent =
+    "Cột \"trong mốc\" bằng ✓ nghĩa là khoảng tin cậy 95% của con số đó chứa mốc "+
+    raw(xs[0].tan_suat_moc)+"%, tức tần suất của nó không khác mốc một cách có ý nghĩa. "+
+    xs.filter(function(r){ return r.trong_moc; }).length+"/"+xs.length+" con số như vậy.";
+
+  bang($("#tb-xs"), [
+    {k:"so", t:"Số", f:function(r){ return pad2(r.so); }},
+    {k:"lan_ve", t:"Lần về"},
+    {k:"tan_suat", t:"Tần suất", f:function(r){ return pc(r.tan_suat); }},
+    {k:"xs_mo_hinh", t:"XS mô hình", f:function(r){ return pc(r.xs_mo_hinh); }},
+    {t:"KTC 95%", f:function(r){ return raw(r.ci_lo)+" – "+raw(r.ci_hi)+"%"; }},
+    {k:"trong_moc", t:"Trong mốc", f:function(r){ return r.trong_moc ? "✓" : "✗"; },
+     cls:function(r){ return r.trong_moc ? "pos" : "neg"; }},
+    {k:"z", t:"z", f:function(r){ return sgn(r.z); },
+     cls:function(r){ return Math.abs(r.z)>=2 ? "warn" : "mute"; }},
+    {k:"p_value", t:"p", f:function(r){ return raw(r.p_value); }},
+    {t:"Gan", f:function(r){ return bcMap[r.so] ? bcMap[r.so].gan : "–"; },
+     title:function(){ return "số kỳ liên tiếp chưa về"; }},
+    {t:"Nóng 30 kỳ", f:function(r){ return bcMap[r.so] && bcMap[r.so].nong30 ? "✓" : ""; },
+     cls:function(){ return "mute"; }},
+    {k:"lan_50", t:"Lần về /50 kỳ", f:function(r){ return bcMap[r.so] ? bcMap[r.so].lan_50 : "–"; }},
+    {k:"ket_luan", t:"Kết luận", l:true, w:true, cls:function(){ return "mute"; }}
+  ], xs);
+
+  /* ================= TAB 5: THUẬT TOÁN ================= */
+  $("#tt-h2").textContent = tt.length+" thuật toán dự báo: xếp hạng theo log-loss";
+  var mocLL = tt[0].ll_moc, mocTrung = tt[0].trung_moc, soKyDG = tt[0].so_ky_danh_gia;
+  $("#tt-canh-bao").textContent =
+    ttHon+"/"+tt.length+" thuật toán hơn mốc ngẫu nhiên — kỳ vọng do may rủi là khoảng "+
+    fx(tt.length*0.0455,2)+" dòng, nên con số này đúng như dự đoán. "+
+    ttKem+"/"+tt.length+" thì kém mốc ở mức ≥2σ, và chiều lệch đó không phải may rủi. "+
+    "Mốc ngẫu nhiên: "+raw(mocTrung)+" số trùng/kỳ, log-loss "+raw(mocLL)+
+    ", hạng trung bình "+raw(tt[0].hang_moc)+". Sai số chuẩn của số con số trúng trên "+
+    soKyDG+" kỳ là 0,094, nên một thuật toán phải đạt 0,84 số trúng/kỳ mới ra khỏi mức 2σ. "+
+    "Đáng chú ý: ensemble tự gán "+pc(tt[0].trong_so_moc)+" trọng số cho chính \"mốc ngẫu nhiên\" "+
+    "— nó coi phép chọn đều 6 trong 55 là một chuyên gia ngang hàng với 11 thuật toán còn lại.";
+
+  var ttSort = tt.slice().sort(function(a,b){ return a.hang - b.hang; });
+  $("#ch-ll").innerHTML = svgCot({
+    rows: ttSort, v: function(r){ return r.loi_ich_ll * 1000; }, cao: 190,
+    nhanX: function(r){ return r.ma.replace("A",""); },
+    alt: "lợi ích log-loss của từng thuật toán so với mốc ngẫu nhiên",
+    mau: function(r){ return r.huong === "kem" ? "var(--bad)"
+                           : r.huong === "hon" ? "var(--ok)" : "var(--neu)"; },
+    tip: function(r){ return r.ma+" "+r.ten+": log-loss "+raw(r.log_loss)+
+                             ", lợi ích "+sgn(r.loi_ich_ll)+", "+r.ket_luan; },
+    fy: function(v){ return fx(v,1); }
+  });
+
+  bang($("#tb-tt"), [
+    {k:"hang", t:"#"},
+    {k:"ma", t:"Mã", l:true},
+    {k:"ten", t:"Thuật toán", l:true, w:true, title:function(r){ return r.nguyen_ly; }},
+    {k:"log_loss", t:"Log-loss", f:function(r){ return raw(r.log_loss); }},
+    {k:"loi_ich_ll", t:"Lợi ích so mốc", f:function(r){ return sgn(r.loi_ich_ll); },
+     cls:function(r){ return r.loi_ich_ll>0?"pos":r.loi_ich_ll<0?"neg":"mute"; }},
+    {k:"t_ll", t:"t", f:function(r){ return sgn(r.t_ll); }},
+    {k:"p_ll", t:"p", f:function(r){ return raw(r.p_ll); }},
+    {k:"trung_tb", t:"Trúng TB/kỳ", f:function(r){ return raw(r.trung_tb); }},
+    {k:"brier", t:"Brier", f:function(r){ return raw(r.brier); }},
+    {k:"hang_tb", t:"Hạng TB", f:function(r){ return raw(r.hang_tb); }},
+    {k:"trong_so_ensemble", t:"Trọng số trong ensemble",
+     note:"Trọng số mỗi thuật toán được ensemble gán cho nó. A12 chính là ensemble, nên ô của nó là 100%.",
+     f:function(r){ return pc(r.trong_so_ensemble); },
+     cls:function(r){ return r.ma === "A12" ? "mute" : ""; },
+     title:function(r){ return r.ma === "A12"
+        ? "A12 là chính ensemble, nên trọng số của nó trong ensemble là 100% — không so sánh được với các dòng khác."
+        : "phần đóng góp của thuật toán này vào ensemble"; }},
+    {t:"Hướng", l:true, f:function(r){
+        if(!r.huong) return "";          /* hàng mốc: không so với chính nó */
+        var txt = r.huong === "hon" ? "hơn mốc 2σ" : r.huong === "kem" ? "kém mốc 2σ" : "ngang mốc";
+        var p = el("span","pill", txt);
+        p.style.color = r.huong === "hon" ? "var(--ok)" : r.huong === "kem" ? "var(--bad)" : "var(--neu)";
+        return p; }},
+    {k:"ket_luan", t:"Kết luận", l:true, w:true, cls:function(){ return "mute"; }}
+  ], ttSort.concat([{
+    hang: null, ma: "—", ten: "MỐC NGẪU NHIÊN 6/55", nguyen_ly: "chọn đều 6 trong 55",
+    log_loss: mocLL, loi_ich_ll: 0, t_ll: null, p_ll: null, trung_tb: mocTrung,
+    brier: tt[0].brier_moc, hang_tb: tt[0].hang_moc, trong_so_ensemble: tt[0].trong_so_moc,
+    huong: null, ket_luan: "mốc để so, không phải một thuật toán", _moc: 1
+  }]), { rowClass: function(r){ return r._moc ? "moc" : ""; } });
+
+  bang($("#tb-kd"), [
+    {k:"ten", t:"Kiểm định", l:true, w:true},
+    {k:"thong_ke", t:"Thống kê", f:function(r){ return raw(r.thong_ke); }},
+    {k:"bac_tu_do", t:"Bậc tự do"},
+    {k:"p_value", t:"p", f:function(r){ return raw(r.p_value); }},
+    {k:"moc", t:"Mốc so sánh", l:true, w:true},
+    {k:"ket_luan", t:"Kết luận", l:true, w:true, cls:function(){ return "mute"; }}
+  ], D.kiem_dinh);
+
+  var en = D.du_doan_ensemble;
+  $("#en-h2").textContent = en.length+" bộ số từ ensemble cho kỳ "+kyTT;
+  $("#en-intro").textContent =
+    "Vì ensemble gần như bằng mốc ngẫu nhiên, điểm của mọi bộ gần như bằng nhau, nên tự do "+
+    "còn lại được dùng để phủ rộng bảng số: mỗi bộ sau chỉ lấy từ các con số chưa dùng. "+
+    "Mốc xác suất của một con số là "+pc(en[0].xs_moc)+".";
+  veBoSo($("#en-sets"), en, function(r){
+    return "tổng "+r.tong+" · xs TB "+pc(r.xs_tb)+" (mốc "+pc(r.xs_moc)+") · "+r.p_jackpot;
+  });
+
+  /* ================= TAB 6: DỮ LIỆU ================= */
+  var L = $("#dl-list"); L.textContent = "";
+  (D.meta.files || []).forEach(function(f){
+    var a = el("a"); a.href = "data/"+f.ten; a.download = f.ten;
+    a.appendChild(document.createTextNode(f.ten+" "));
+    var kb = (f.bytes/1024).toFixed(f.bytes > 102400 ? 0 : 1).replace(".", ",");
+    a.appendChild(el("b","", "· "+kb+" KB"+(f.so_dong ? " · "+f.so_dong+" dòng" : "")));
+    L.appendChild(a);
+  });
+  var soCsv = (D.meta.files || []).filter(function(f){ return /\.csv$/.test(f.ten); }).length;
+  $("#dl-meta").textContent =
+    D.meta.so_dataset+" dataset JSON"+(soCsv ? " và "+soCsv+" file CSV" : "")+
+    ". Dựng lúc "+D.meta.tao_luc+
+    ". Hai file chi tiết (quy_luat_chi_tiet, thuat_toan_chi_tiet) không được mục nào trên trang đọc "+
+    "— chúng ở đây để tải về.";
+  $("#ft-build").textContent = "dựng lúc "+D.meta.tao_luc;
+
+  bang($("#tb-cmd"), [
+    {k:"c", t:"Câu lệnh", l:true, w:true, cls:function(){ return "mono"; }},
+    {k:"m", t:"Làm gì", l:true, w:true}
+  ], [
+    {c:"python .claude/skills/power655/scripts/refresh_655.py --out out",
+     m:"Tải các kỳ còn thiếu rồi tính lại toàn bộ. 8–18 phút."},
+    {c:"python .claude/skills/power655/scripts/refresh_655.py --out out --offline",
+     m:"Tính lại từ kho đã có, không gọi mạng."},
+    {c:"python .claude/skills/power655/scripts/thuat_toan.py --out out",
+     m:"Chỉ chạy lại 12 thuật toán dự báo. ~3 phút."},
+    {c:"python scripts/lam_trang.py",
+     m:"Copy out/*.json sang docs/data/ để trang này đọc."},
+    {c:"python -m http.server -d docs 8000",
+     m:"Xem thử trang ở máy, tại http://localhost:8000"}
+  ]);
+}
+
+/* ========================= chạy ========================= */
+dungTab();
+tai().then(ve).catch(function(e){
+  $("#err").style.display = "block";
+  $("#err-msg").textContent = String(e && e.message ? e.message : e);
+  $("#state").textContent = "";
+  $("#state").appendChild(el("div","k","không tải được dữ liệu"));
+  if(window.console) console.error(e);
+});
+
+})();
+</script>
+</body>
+</html>

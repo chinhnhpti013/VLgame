@@ -31,7 +31,11 @@ trên. Việc cần tránh là trình bày may rủi như thể là tín hiệu.
 .claude/skills/power655/     skill: SKILL.md, scripts/, references/
   scripts/refresh_655.py     đường ống 6 bước
   scripts/thuat_toan.py      bước 6: 12 thuật toán dự báo, chạy riêng được
+scripts/lam_trang.py         copy out/*.json -> docs/data/ cho trang web
 out/                         dữ liệu sinh ra (13 JSON + 1 CSV), .gitignore
+docs/                        trang web tĩnh trên GitHub Pages
+  index.html                 trang độc lập, không dependency, không build
+  data/*.json                13 dataset + CSV, git theo dõi
 data/kho_ky_quay.json        kho kỳ quay tích luỹ, git theo dõi
 data/                        dữ liệu cũ, bản nhập tay
 ```
@@ -53,6 +57,10 @@ python .claude/skills/power655/scripts/refresh_655.py --out out --offline
 
 # chỉ chạy lại 12 thuật toán dự báo, ~3 phút, không gọi mạng
 python .claude/skills/power655/scripts/thuat_toan.py --out out
+
+# dựng dữ liệu cho trang web, rồi xem thử ở máy
+python scripts/lam_trang.py
+python -m http.server -d docs 8000      # http://localhost:8000
 
 # nghi kho sai hoặc thiếu: tải lại từ đầu, ~27 request
 python .claude/skills/power655/scripts/refresh_655.py --out out --full
@@ -83,6 +91,25 @@ sẽ làm câu đó thành sai. Mọi con số phải là một `data-draw` đ�
 `references/dashboard.md`. Kể cả số lượng: "25 quy luật" và "12 bộ số" từng nằm
 cứng trong tiêu đề và thành sai ngay khi hai con số ấy đổi.
 
+## Hai nơi hiển thị, cùng một dữ liệu
+
+Dự án có **hai** mặt tiền, và làm mới một cái không làm mới cái kia:
+
+| | Cập nhật bằng |
+|---|---|
+| Trang web https://chinhnhpti013.github.io/VLgame/ | `lam_trang.py` rồi commit + push `docs/data/` |
+| Dashboard Artifact (riêng tư) | upload 13 JSON lên artifact rồi trỏ 13 dataset |
+
+Repo đã **công khai** từ 09/12/2026 để GitHub Pages chạy được trên plan Free.
+Đừng commit gì riêng tư vào đây nữa.
+
+Quy tắc của trang web giống dashboard: **không viết con số nào vào HTML.** Mọi
+số phải đọc từ `docs/data/*.json` lúc chạy. Cửa sổ kỳ, kỳ tiếp theo và số kỳ
+đang chờ đều do JS tự suy ra từ `ky_quay.json`, nên chúng không cũ đi giữa hai
+lần build. Khi thêm mục mới, kiểm bằng tay hai danh sách khớp nhau: mọi `id` mà
+JS gọi phải có trong HTML, và mọi field JS đọc phải có trong JSON — cả hai đều
+là lỗi im lặng.
+
 ## Làm mới dashboard sau mỗi kỳ quay
 
 Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "làm mới dashboard
@@ -92,7 +119,9 @@ Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "l
    Script tự nhận ra kỳ nào chưa có và chỉ tải phần đó.
 2. Upload 13 file JSON trong `out/` lên artifact rồi trỏ 13 dataset sang file
    mới. `references/dashboard.md` ghi đủ từng bước và các bẫy.
-3. Báo lại cho người dùng theo nguyên tắc ở trên: con số thực tế luôn đi kèm mốc
+3. `python scripts/lam_trang.py` rồi commit + push `docs/data/` để trang web
+   theo kịp. Pages tự dựng lại sau khoảng một phút.
+4. Báo lại cho người dùng theo nguyên tắc ở trên: con số thực tế luôn đi kèm mốc
    kỳ vọng ngẫu nhiên.
 
 ## Mốc hiện tại
