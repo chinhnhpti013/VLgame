@@ -161,10 +161,10 @@ số liệu nhảy mỗi lần chạy và không ai phân biệt được kỳ m
 | `kiem_dinh.json` | 5 | năm kiểm định tổng hợp |
 | `du_doan_ensemble.json` | 10 | bộ số cho kỳ tiếp theo, từ ensemble |
 
-Năm file này đã được nối lên dashboard ngày 05/12/2026, thành tab thứ năm
-**"Thuật toán dự báo"**. Dashboard nay đọc 13 dataset. `thuat_toan_chi_tiet`
-chưa có mục nào trên trang đọc nó — nó nằm đó để tải về từ Sources. Chi tiết
-từng `data-draw` và các bẫy khi sửa trang: `dashboard.md`.
+Năm file này là tab thứ năm **"Thuật toán dự báo"** (`#tt`) của trang web, nối
+lên lần đầu ngày 05/12/2026. Trang đọc tổng cộng 13 dataset.
+`thuat_toan_chi_tiet` không có mục nào đọc nó — nó nằm đó để tải về từ tab
+"Dữ liệu". Các bẫy khi sửa trang: `references/trang-web.md`.
 
 ## Thêm một thuật toán thứ mười ba
 

@@ -110,6 +110,4 @@ jobs:
             echo "| Số kỳ trong kho | ${{ steps.truoc.outputs.so_ky }} | ${{ steps.sau.outputs.so_ky }} |"
             echo ""
             echo "Trang web: https://chinhnhpti013.github.io/VLgame/"
-            echo ""
-            echo "Dashboard Artifact **không** được workflow này cập nhật — nó cần làm bằng tay."
           } >> "$GITHUB_STEP_SUMMARY"

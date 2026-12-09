@@ -29,7 +29,7 @@ Ba cờ liên quan:
 | `--cache ĐƯỜNG_DẪN` | đổi chỗ kho |
 
 Kho lớn dần nhưng phân tích chỉ lấy `--draws` kỳ cuối (mặc định 200), nên số
-liệu trên dashboard luôn là một cửa sổ 200 kỳ trượt dần, không phải toàn bộ kho.
+liệu trên trang web luôn là một cửa sổ 200 kỳ trượt dần, không phải toàn bộ kho.
 
 Mã kỳ tăng liên tục nên script kiểm được dữ liệu thiếu: lỗ hổng trong dãy mã
 sẽ in cảnh báo `canh bao: thieu N ky trong day`. Thấy cảnh báo đó thì chạy

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Lam moi du lieu Power 6/55 cho dashboard.
+"""Lam moi du lieu Power 6/55 cho trang web.
 
 Chay:  python refresh_655.py [--out DIR] [--draws 200] [--quick] [--full]
 
@@ -620,7 +620,7 @@ def backtest(rows, quy_luat, samples):
              'ky_co_trung': sum(v for m, v in h.items() if m >= 1),
              'cao_nhat': max([m for m, v in h.items() if v] or [0]),
              'moc_ngau_nhien': 0.655, 'so_ky': tong}
-        # Phan bo phai la cot phang. Dataset cua dashboard bien mang long
+        # Phan bo phai la cot phang. Mang long trong mot o bien
         # thanh chuoi JSON, nen mot cot kieu [41, 51, ...] se lam trang loi
         # khi script doc no nhu mang — da dinh dung loi do ngay 29/11/2026.
         for m in range(7):

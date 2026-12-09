@@ -544,8 +544,8 @@ function bang(tableEl, cols, rows, opt){
 }
 
 /* ========================= biểu đồ cột (SVG) ========================= */
-/* dash.colors của artifact trả về var(--…), và presentation attribute của SVG
-   không hiểu var(). Ở đây cũng vậy: luôn dùng style="fill:…", không attr fill. */
+/* Presentation attribute của SVG không hiểu var(): luôn dùng style="fill:…",
+   không attr fill. Lỗi im lặng — hình vẽ ra nhưng không màu. */
 function svgCot(o){
   var W = 920, H = o.cao || 200, PT = 14, PB = o.nhanX ? 26 : 12, PL = 46, PR = 10;
   var n = o.rows.length;

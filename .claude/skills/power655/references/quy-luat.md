@@ -44,7 +44,7 @@ R17, R42) — nhiều hơn 2 một chút, vẫn trong mức dự kiến, vì cá
 điều này, nếu không bảng số liệu sẽ bị đọc sai.
 
 Thêm quy luật **không** làm phân tích mạnh hơn theo nghĩa dự đoán — nó chỉ làm
-tăng số phép thử, nên càng phải nói rõ con số kỳ vọng. Dashboard có một ô riêng
+tăng số phép thử, nên càng phải nói rõ con số kỳ vọng. Trang web có một ô riêng
 cho mức kỳ vọng ấy, tính bằng `0,0455 × số quy luật`.
 
 ## Chống rò rỉ tương lai
@@ -88,7 +88,7 @@ từng hàm thì Monte Carlo sẽ chậm gấp nhiều lần:
   29/11/2026 và là dạng quy luật trước đó chưa đo: nó nhìn quan hệ giữa các con
   số với nhau, không nhìn từng con số riêng lẻ.
 
-Nhóm chỉ để lọc trên dashboard, không ảnh hưởng tính toán.
+Nhóm chỉ để đọc và lọc trên trang web, không ảnh hưởng tính toán.
 
 ## Thêm một quy luật
 
@@ -97,7 +97,7 @@ Thêm vào cuối danh sách `RULES` trong script, dạng
 
 - `c` là bộ 6 số đang xét (một `set`), `k` là bối cảnh ở trên.
 - Dùng **mã mới** (R26, R27…). Đừng chèn giữa hay đánh số lại: mã nằm trong
-  `quy_luat_chi_tiet.json` và trong dashboard, đổi mã sẽ làm dữ liệu cũ vô nghĩa.
+  `quy_luat_chi_tiet.json` và trên trang web, đổi mã sẽ làm dữ liệu cũ vô nghĩa.
 - Hàm chỉ được đọc `c` và `k`. Nhìn ra ngoài là rò rỉ tương lai.
 - Giữ nó nhanh — mỗi hàm chạy 150.000 lần cho Monte Carlo, cộng 1,2 triệu lần
   nữa trong backtest.

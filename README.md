@@ -88,8 +88,6 @@ giờ cao điểm, và tự tắt workflow theo lịch nếu repo không có ho�
 60 ngày. Bỏ một kỳ không mất gì — lần chạy sau tải bù hết, vì `fetch()` chỉ dừng
 khi gặp một trang không còn kỳ mới.
 
-Workflow này **không** cập nhật dashboard Artifact. Nó cần làm bằng tay.
-
 ## Dữ liệu sinh ra
 
 13 file JSON + 1 CSV trong `out/`:
@@ -146,16 +144,6 @@ khoảng 10% của 10 vé trùng nhau nhiều. Kỳ vọng tiền thắng không
 jackpot không đổi — chỉ phân bố đổi, vì vé rời nhau không bao giờ cùng ăn cùng
 trượt.
 
-## Dashboard Artifact
-
-https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
-
-Bản dashboard riêng tư, đọc 13 dataset, năm tab. Làm mới thủ công sau mỗi kỳ
-quay: chạy `refresh_655.py` rồi upload 13 file JSON lên artifact và trỏ dataset
-sang file mới. Đã thử dựng một routine cloud chạy tự động nhưng phải bỏ — proxy
-của môi trường cloud chặn vietlott.vn. Lý do đầy đủ trong
-[`references/dashboard.md`](.claude/skills/power655/references/dashboard.md).
-
 ## Thư mục
 
 ```
@@ -168,7 +156,7 @@ README.md
   references/vietlott-api.md    API ajaxpro và bẫy Cloudflare
   references/quy-luat.md        45 quy luật và phương pháp thống kê
   references/thuat-toan.md      12 thuật toán dự báo và cách đánh giá
-  references/dashboard.md       cấu trúc dashboard và cách cập nhật
+  references/trang-web.md       cấu trúc trang web và các bẫy khi sửa
 .github/workflows/capnhat.yml    workflow tự cập nhật dữ liệu
 scripts/lam_trang.py            out/ -> docs/data/
 docs/                           trang web tĩnh (GitHub Pages)

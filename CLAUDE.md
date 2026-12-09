@@ -1,12 +1,16 @@
 # VLgame — phân tích Vietlott Power 6/55
 
 Dự án lấy kết quả quay số Power 6/55 từ vietlott.vn, kiểm các "quy luật" bằng
-thống kê có mốc so sánh, và trình bày trên một dashboard Artifact.
+thống kê có mốc so sánh, và trình bày trên một trang web tĩnh.
 
-Mọi việc liên quan đến dữ liệu, quy luật, thuật toán dự báo, chọn số hay
-dashboard: **dùng skill `power655`** (`.claude/skills/power655/`). Skill có sẵn
-hai script làm trọn đường ống và bốn file tham chiếu cho API, phương pháp thống
-kê, 12 thuật toán dự báo, và cấu trúc dashboard.
+Mọi việc liên quan đến dữ liệu, quy luật, thuật toán dự báo, chọn số hay trang
+web: **dùng skill `power655`** (`.claude/skills/power655/`). Skill có sẵn hai
+script làm trọn đường ống và bốn file tham chiếu cho API, phương pháp thống kê,
+12 thuật toán dự báo, và cấu trúc trang web.
+
+Nơi hiển thị duy nhất là **https://chinhnhpti013.github.io/VLgame/**. Dashboard
+Artifact đã bị bỏ ngày 09/12/2026 — đừng dựng lại, và đừng đề xuất đẩy dữ liệu
+lên artifact.
 
 ## Nguyên tắc của dự án
 
@@ -86,69 +90,78 @@ xem `references/thuat-toan.md`. Khi báo cáo bảng xếp hạng, luôn tách h
 lệch: "hơn mốc 2σ" là chuyện phải đếm số phép thử; "kém mốc 2σ" thì không phải
 may rủi.
 
-**Trên dashboard, đừng viết câu khẳng định tĩnh về số liệu.** Lần cập nhật sau
-sẽ làm câu đó thành sai. Mọi con số phải là một `data-draw` đọc từ dataset — xem
-`references/dashboard.md`. Kể cả số lượng: "25 quy luật" và "12 bộ số" từng nằm
-cứng trong tiêu đề và thành sai ngay khi hai con số ấy đổi.
+**Trên trang web, đừng viết câu khẳng định tĩnh về số liệu.** Lần cập nhật sau
+sẽ làm câu đó thành sai. Mọi con số phải đọc từ `docs/data/*.json` lúc chạy —
+xem `references/trang-web.md`. Kể cả số lượng: "25 quy luật" và "12 bộ số" từng
+nằm cứng trong tiêu đề và thành sai ngay khi hai con số ấy đổi.
 
-## Hai nơi hiển thị, cùng một dữ liệu
+Ngoại lệ duy nhất cho phép số cố định: hằng số toán học của 6/55, như
+1/28.989.675 hay phân bố 48,24 / 39,47 / 10,96 / 1,33% của một vé. Chúng không
+phụ thuộc dữ liệu nên không bao giờ cũ.
 
-Dự án có **hai** mặt tiền, và làm mới một cái không làm mới cái kia:
+## Trang web
 
-| | Cập nhật bằng |
-|---|---|
-| Trang web https://chinhnhpti013.github.io/VLgame/ | `lam_trang.py` rồi commit + push `docs/data/` |
-| Dashboard Artifact (riêng tư) | upload 13 JSON lên artifact rồi trỏ 13 dataset |
+Nơi hiển thị duy nhất: **https://chinhnhpti013.github.io/VLgame/** — trang tĩnh
+trong `docs/`, GitHub Pages dựng từ nhánh `main` folder `/docs`. Một file
+`index.html`, HTML + CSS + JS thuần, không CDN và không build step. Sáu tab, bốn
+biểu đồ SVG tự vẽ. Chi tiết và các bẫy khi sửa: `references/trang-web.md`.
 
-Repo đã **công khai** từ 09/12/2026 để GitHub Pages chạy được trên plan Free.
-Đừng commit gì riêng tư vào đây nữa.
+Repo đã **công khai** từ 09/12/2026 để Pages chạy được trên plan Free. Đừng
+commit gì riêng tư vào đây nữa.
 
-Quy tắc của trang web giống dashboard: **không viết con số nào vào HTML.** Mọi
-số phải đọc từ `docs/data/*.json` lúc chạy. Cửa sổ kỳ, kỳ tiếp theo và số kỳ
-đang chờ đều do JS tự suy ra từ `ky_quay.json`, nên chúng không cũ đi giữa hai
-lần build. Khi thêm mục mới, kiểm bằng tay hai danh sách khớp nhau: mọi `id` mà
-JS gọi phải có trong HTML, và mọi field JS đọc phải có trong JSON — cả hai đều
-là lỗi im lặng.
+Hai quy tắc không được bỏ:
 
-## Làm mới dashboard sau mỗi kỳ quay
+- **Không con số nào viết tay trong HTML.** Cửa sổ kỳ, kỳ tiếp theo và số kỳ
+  đang chờ đều do JS suy ra từ `ky_quay.json` lúc mở trang, nên chúng không cũ
+  đi giữa hai lần build.
+- **Kiểm hai danh sách khớp nhau** khi thêm mục: mọi `id` mà JS gọi phải có
+  trong HTML, và mọi field JS đọc phải có trong JSON. Cả hai đều là lỗi im lặng.
 
-Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "làm mới dashboard
-6/55" là đủ; các bước:
+## Làm mới dữ liệu sau mỗi kỳ quay
 
-1. `python .claude/skills/power655/scripts/refresh_655.py --out out` (5–15 phút)
+Ba bước, chạy ở máy này:
+
+1. `python .claude/skills/power655/scripts/refresh_655.py --out out` (8–18 phút)
    Script tự nhận ra kỳ nào chưa có và chỉ tải phần đó.
-2. Upload 13 file JSON trong `out/` lên artifact rồi trỏ 13 dataset sang file
-   mới. `references/dashboard.md` ghi đủ từng bước và các bẫy.
-3. `python scripts/lam_trang.py` rồi commit + push `docs/data/` để trang web
-   theo kịp. Pages tự dựng lại sau khoảng một phút.
+2. `python scripts/lam_trang.py` — copy 13 JSON sang `docs/data/`.
+3. Commit + push. Pages dựng lại sau khoảng một phút.
 4. Báo lại cho người dùng theo nguyên tắc ở trên: con số thực tế luôn đi kèm mốc
    kỳ vọng ngẫu nhiên.
 
+Bỏ vài kỳ không mất gì: `fetch()` tải theo trang và chỉ dừng khi gặp một trang
+không còn kỳ mới, nên lần chạy sau tải bù hết. Kho tích luỹ, và cửa sổ phân tích
+luôn là 200 kỳ cuối của kho.
+
 ## Mốc hiện tại
 
-- Dashboard: https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
-- Repo: https://github.com/chinhnhpti013/VLgame (private)
+- Trang web: https://chinhnhpti013.github.io/VLgame/ (công khai)
+- Repo: https://github.com/chinhnhpti013/VLgame (công khai)
 - Dữ liệu: cửa sổ 200 kỳ, 01235 (28/08/2025) → 01434 (08/12/2026)
 - Kho: 205 kỳ trong `data/kho_ky_quay.json`, lớn dần sau mỗi lần làm mới
 - Kỳ tiếp theo: 01435, Thứ Năm 10/12/2026
-- Dashboard đọc 13 dataset; tab thứ năm "Thuật toán dự báo" (05/12/2026) hiển
-  thị bảng xếp hạng, bảng phân tích xác suất 55 con số, 5 kiểm định và bộ số
-  ensemble. Panel "Làm mới dashboard" (09/12/2026) nằm trên các ô KPI, đếm số
-  kỳ đã quay mà dashboard chưa có.
+- Trang đọc 13 dataset. `quy_luat_chi_tiet` và `thuat_toan_chi_tiet` không có
+  mục nào đọc — chúng ở đó để tải về từ tab "Dữ liệu".
 
-## Tại sao không có routine tự động
+## Tự động hoá: một lần thất bại, một lần chưa biết
 
-Đã thử và đã bỏ, ngày 18–19/11/2026. Hai rào chắn, cái thứ hai không vượt được:
+**Đã bỏ — routine cloud của Claude, 18–19/11/2026.** Hai rào, cái thứ hai không
+vượt được:
 
-1. Routine tải script từ artifact rồi chạy → bộ phân loại quyền chế độ auto từ
-   chối thẳng (`[Unauthorized Access]`). Sửa được bằng cách cho routine clone
-   repo và chạy script trong checkout.
+1. Routine tải script từ xa rồi chạy → bộ phân loại quyền chế độ auto từ chối
+   thẳng (`[Unauthorized Access]`). Sửa được bằng cách clone repo và chạy script
+   trong checkout.
 2. Proxy của môi trường cloud chặn vietlott.vn
    (`Tunnel connection failed: 403 Forbidden`). Cần thêm domain vào allowlist
-   egress của tổ chức — cài đặt của nền tảng, không sửa được từ script, từ
-   `RemoteTrigger`, hay từ trong repo.
+   egress của tổ chức — cài đặt của nền tảng, không sửa được từ script hay từ
+   trong repo.
 
-Routine `trig_01MyYff3GB5SqeppDvaXuXBp` còn tồn tại nhưng **đã tắt**
-(`enabled: false`). Chi tiết trong `references/dashboard.md`. Nếu sau này
-allowlist được mở, bật lại bằng `RemoteTrigger` `update` với
-`{"enabled": true}` — prompt của nó vẫn đúng.
+**Chưa biết — GitHub Actions, thêm 09/12/2026.** `.github/workflows/capnhat.yml`
+chạy đường ống trên runner của GitHub: theo lịch 12:30 UTC (19:30 VN) các ngày
+Ba/Năm/Bảy, hoặc bằng tay qua `workflow_dispatch`. Runner của GitHub là môi
+trường khác, không đi qua proxy đã chặn ở trên.
+
+Tính đến 09/12/2026 workflow **chưa chạy lần nào**, nên chưa biết Cloudflare của
+vietlott có cho IP datacenter đi qua không. Đừng nói với người dùng là nó hoạt
+động trước khi có một lần chạy xanh. Nếu bước "Tải và tính lại" đỏ vì lỗi kết
+nối thì đó là Cloudflare, và đường lùi là chạy ở máy rồi push kho, cộng
+`workflow_dispatch` với input `offline`.

@@ -1,12 +1,16 @@
 ---
 name: power655
-description: Phân tích xổ số Vietlott Power 6/55 — tải kết quả các kỳ quay từ vietlott.vn, kiểm 25 quy luật thống kê so với mốc ngẫu nhiên Monte Carlo, chọn bộ số, backtest, và làm mới dashboard Artifact. Dùng skill này bất cứ khi nào người dùng nhắc đến Power 6/55, vietlott, kỳ quay, bộ số, số nóng, số gan, quy luật xổ số, tần suất con số, dashboard 6/55, hoặc muốn dự đoán / chọn số cho kỳ tiếp theo — kể cả khi họ chỉ nói "lấy kết quả mấy kỳ gần nhất", "xem số nào hay về", "tính lại dashboard" mà không gọi tên skill. Cũng dùng khi cần sửa script refresh_655.py hoặc đẩy dữ liệu mới lên dashboard của dự án này.
+description: Phân tích xổ số Vietlott Power 6/55 — tải kết quả các kỳ quay từ vietlott.vn, kiểm 45 quy luật thống kê so với mốc ngẫu nhiên Monte Carlo, chọn bộ số, backtest, 12 thuật toán dự báo, và làm mới trang web của dự án. Dùng skill này bất cứ khi nào người dùng nhắc đến Power 6/55, vietlott, kỳ quay, bộ số, số nóng, số gan, quy luật xổ số, tần suất con số, trang 6/55, hoặc muốn dự đoán / chọn số cho kỳ tiếp theo — kể cả khi họ chỉ nói "lấy kết quả mấy kỳ gần nhất", "xem số nào hay về", "làm mới dữ liệu", "tính lại trang" mà không gọi tên skill. Cũng dùng khi cần sửa script refresh_655.py, sửa trang trong docs/, hay workflow cập nhật của dự án này.
 ---
 
 # Power 6/55
 
 Dự án phân tích Vietlott Power 6/55: lấy dữ liệu thật từ vietlott.vn, kiểm các
-"quy luật" dân gian bằng thống kê tử tế, và trình bày trên một dashboard Artifact.
+"quy luật" dân gian bằng thống kê tử tế, và trình bày trên một trang web tĩnh:
+**https://chinhnhpti013.github.io/VLgame/**
+
+Dashboard Artifact của dự án đã bị bỏ ngày 09/12/2026. Đừng đẩy dữ liệu lên
+artifact và đừng đề xuất làm vậy — nơi hiển thị duy nhất là trang web trên.
 
 ## Nguyên tắc không được bỏ qua
 
@@ -86,8 +90,9 @@ Mười hai thuật toán nằm trong `scripts/thuat_toan.py`; thêm vào cuối
 (A13…). Kết quả hiện tại: 0/12 hơn mốc ngẫu nhiên, 7/12 kém hơn mốc ở mức ≥2σ
 log-loss. Khi báo cáo, tách rõ hai hướng lệch đó.
 
-**Cập nhật dashboard** → đọc `references/dashboard.md`. Có đủ URL artifact, id
-các dataset, và thứ tự các bước upload file rồi trỏ dataset sang file mới.
+**Sửa hoặc cập nhật trang web** → đọc `references/trang-web.md`. Có cấu trúc
+`docs/`, các quy tắc không được bỏ, cách kiểm trang trước khi push, và workflow
+GitHub Actions.
 
 ## Bộ dữ liệu sinh ra
 
@@ -108,8 +113,12 @@ các dataset, và thứ tự các bước upload file rồi trỏ dataset sang f
 | `kiem_dinh.json` | 5 kiểm định tổng hợp: chi-square, Poisson, đếm |z|≥2, tổng, độ lặp |
 | `du_doan_ensemble.json` | 10 bộ số từ ensemble cho kỳ tiếp theo |
 
-Cả 13 file đều lên dashboard (13 dataset). `thuat_toan_chi_tiet` chưa có mục
-nào trên trang đọc nó, nó nằm đó để tải về từ Sources.
+Trang web đọc cả 13 file. `quy_luat_chi_tiet` và `thuat_toan_chi_tiet` không có
+mục nào đọc chúng — chúng nằm đó để tải về từ tab "Dữ liệu", nên trang không tải
+chúng và load nhẹ hơn.
+
+`scripts/lam_trang.py` copy 13 file từ `out/` sang `docs/data/` và từ chối chạy
+nếu thiếu file hoặc JSON hỏng.
 
 ## Đọc số liệu
 
@@ -135,12 +144,22 @@ còn lại, nên sai số chuẩn của nó trên 60 kỳ là 0,094 — một th
 Power 6/55 quay 18:00 các ngày Thứ Ba, Thứ Năm, Thứ Bảy. Mã kỳ tăng liên tục
 (01431 = 01/12/2026), nên kỳ tiếp theo là mã hiện tại + 1 vào ngày quay kế tiếp.
 
-Dashboard được làm mới **thủ công**, ở máy của người dùng. Không có cron nào
-chạy: đã thử routine cloud và phải bỏ vì proxy môi trường chặn vietlott.vn
-(`references/dashboard.md` ghi đầy đủ). Nên sau mỗi kỳ quay, việc làm mới chỉ
-diễn ra khi người dùng yêu cầu.
+Làm mới ở máy người dùng, ba bước — **đừng dừng ở bước 1**:
 
-Khi họ yêu cầu, làm trọn cả ba bước, đừng dừng ở bước 1: chạy script, upload 13
-file lên artifact rồi trỏ dataset sang file mới, và báo lại kết quả. Dữ liệu
-nằm trong `out/` mà không được đẩy lên artifact thì dashboard vẫn hiển thị số cũ
-— im lặng, không báo lỗi gì.
+```bash
+python .claude/skills/power655/scripts/refresh_655.py --out out   # 8–18 phút
+python scripts/lam_trang.py
+git add -A && git commit -m "Làm mới dữ liệu sau kỳ XXXXX" && git push
+```
+
+Dữ liệu nằm trong `out/` mà không qua `lam_trang.py` và không được push thì
+trang vẫn hiển thị số cũ — im lặng, không báo lỗi gì.
+
+Có một workflow GitHub Actions (`.github/workflows/capnhat.yml`) chạy đúng ba
+bước đó theo lịch Ba/Năm/Bảy, nhưng tính đến 09/12/2026 nó **chưa chạy lần
+nào**, nên chưa biết Cloudflare có cho runner của GitHub đi qua không. Đừng nói
+với người dùng là tự động hoá đã hoạt động trước khi có một lần chạy xanh —
+`references/trang-web.md` có lệnh kiểm.
+
+Bỏ vài kỳ không mất gì: lần chạy sau tải bù hết, vì bước tải chỉ dừng khi gặp
+một trang không còn kỳ mới.
