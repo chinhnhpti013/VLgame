@@ -99,12 +99,13 @@ Quy trình là **thủ công, chạy ở máy này**. Một yêu cầu kiểu "l
 
 - Dashboard: https://claude.ai/artifact/DfF1vLTE5U2Y78JKdsUqeq (riêng tư)
 - Repo: https://github.com/chinhnhpti013/VLgame (private)
-- Dữ liệu: cửa sổ 200 kỳ, 01234 (26/08/2025) → 01433 (05/12/2026)
-- Kho: 204 kỳ trong `data/kho_ky_quay.json`, lớn dần sau mỗi lần làm mới
-- Kỳ tiếp theo: 01434, Thứ Ba 08/12/2026
+- Dữ liệu: cửa sổ 200 kỳ, 01235 (28/08/2025) → 01434 (08/12/2026)
+- Kho: 205 kỳ trong `data/kho_ky_quay.json`, lớn dần sau mỗi lần làm mới
+- Kỳ tiếp theo: 01435, Thứ Năm 10/12/2026
 - Dashboard đọc 13 dataset; tab thứ năm "Thuật toán dự báo" (05/12/2026) hiển
   thị bảng xếp hạng, bảng phân tích xác suất 55 con số, 5 kiểm định và bộ số
-  ensemble.
+  ensemble. Panel "Làm mới dashboard" (09/12/2026) nằm trên các ô KPI, đếm số
+  kỳ đã quay mà dashboard chưa có.
 
 ## Tại sao không có routine tự động
 

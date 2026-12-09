@@ -84,6 +84,31 @@ lặng. Đó là chỗ duy nhất trong dataset có số liệu viết tay.
 Không xoá asset cũ. Dung lượng không đáng kể, và phiên bản cũ của trang vẫn trỏ
 vào chúng.
 
+## Panel "Làm mới dashboard"
+
+Thêm ngày 09/12/2026, nằm ngay dưới đoạn mở đầu, trên các ô KPI. Panel nói
+dashboard đang hiển thị đến kỳ nào, kỳ kế tiếp là kỳ nào ngày nào, và **số kỳ
+đã quay mà dashboard chưa có** — con số này chuyển màu `--color-warn` khi lớn
+hơn 0. Hai nút chỉ sao chép vào clipboard: câu lệnh `refresh_655.py` và lời
+nhắc `làm mới dashboard 6/55`.
+
+Nút **không** chạy được gì. Đã kiểm: trang artifact ở trong iframe sandbox và
+CSP chặn `fetch`/`XMLHttpRequest`/WebSocket sang mọi host khác, kể cả
+`http://127.0.0.1`, nên không có đường nào để một cú nhấn trên trang gọi tới
+Python ở máy. Đừng dựng lại ý tưởng "nút gọi local server" — nó chết ở tầng CSP,
+không phải ở tầng code. Phía cloud thì đã chết ở proxy (xem cuối file).
+
+Ba `dash.calc` mới, đều lấy `ky_quay` làm input: `ky_tiep_theo` (mã kỳ cuối + 1,
+giữ số chữ số), `ngay_ky_tiep` (ngày quay đầu tiên sau kỳ cuối theo lịch
+Ba/Năm/Bảy), `so_ky_cho` (đếm ngày quay đã qua 18:00 VN mà dữ liệu chưa có;
+mốc tính là 11:00 UTC). Năm `data-draw`: `rf_ky`, `rf_ngay`, `rf_ky_tt`,
+`rf_ngay_tt`, `rf_cho`.
+
+Nhãn nút đổi sau khi nhấn bằng cách bật/tắt `hidden` trên ba `span` chữ cố định
+(`.rf-s1` / `.rf-s2` / `.rf-s3`) — `hidden` là một trong các thuộc tính script
+được phép ghi ngoài phạm vi drawing, nên cách này không phá one-writer. Đừng đổi
+thành ghi `textContent`.
+
 ## Sửa trang
 
 Trang tuân theo quy tắc **one-writer**: dòng đầu file là
