@@ -1,0 +1,115 @@
+name: Làm mới dữ liệu 6/55
+
+# Chạy được theo hai cách:
+#   - tự động: 19:30 giờ VN các ngày Thứ Ba / Thứ Năm / Thứ Bảy, sau giờ quay 18:00
+#   - bằng tay: nút "Run workflow" ở tab Actions, hoặc nút trên trang web trỏ tới đó
+#
+# Việc chạy trên runner của GitHub, không phải máy bạn. Nếu Cloudflare của
+# vietlott chặn IP datacenter thì bước "Tải và tính lại" sẽ đỏ — xem phần
+# "Nếu bị chặn" trong README.
+on:
+  schedule:
+    - cron: "30 12 * * 2,4,6"   # 12:30 UTC = 19:30 VN; 2/4/6 = Ba/Năm/Bảy
+  workflow_dispatch:
+    inputs:
+      offline:
+        description: "Chỉ tính lại từ kho, không gọi vietlott.vn"
+        type: boolean
+        default: false
+
+# Cần quyền ghi để commit docs/data/ và kho kỳ quay.
+# Nếu job đỏ ở bước commit: Settings → Actions → General → Workflow permissions
+# → chọn "Read and write permissions".
+permissions:
+  contents: write
+
+# Hai lần chạy chồng nhau sẽ xung đột khi push. Lần mới huỷ lần đang chạy.
+concurrency:
+  group: capnhat-655
+  cancel-in-progress: true
+
+jobs:
+  capnhat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Kỳ quay cuối trước khi chạy
+        id: truoc
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          kho = json.load(open('data/kho_ky_quay.json', encoding='utf-8'))
+          print('so_ky=%d' % len(kho))
+          print('ky_cuoi=%s' % max(k['ky'] for k in kho))
+          PY
+
+      - name: Tải và tính lại
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          if [ "${{ inputs.offline }}" = "true" ]; then
+            echo "::notice::chạy offline, không gọi vietlott.vn"
+            python .claude/skills/power655/scripts/refresh_655.py --out out --offline
+          else
+            python .claude/skills/power655/scripts/refresh_655.py --out out
+          fi
+
+      - name: Dựng dữ liệu cho trang web
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python scripts/lam_trang.py
+
+      - name: Kỳ quay cuối sau khi chạy
+        id: sau
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          kho = json.load(open('data/kho_ky_quay.json', encoding='utf-8'))
+          print('so_ky=%d' % len(kho))
+          print('ky_cuoi=%s' % max(k['ky'] for k in kho))
+          PY
+
+      - name: Commit và push nếu có thay đổi
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/kho_ky_quay.json docs/data
+          if git diff --cached --quiet; then
+            echo "::notice::không có gì đổi — kho vẫn ở kỳ ${{ steps.sau.outputs.ky_cuoi }}"
+            exit 0
+          fi
+          TRUOC="${{ steps.truoc.outputs.ky_cuoi }}"
+          SAU="${{ steps.sau.outputs.ky_cuoi }}"
+          if [ "$TRUOC" = "$SAU" ]; then
+            MSG="Tính lại dữ liệu, kho vẫn ở kỳ $SAU"
+          else
+            MSG="Làm mới dữ liệu sau kỳ $SAU (từ $TRUOC)"
+          fi
+          git commit -m "$MSG" -m "Chạy tự động bởi .github/workflows/capnhat.yml"
+          git push
+          echo "::notice::$MSG"
+
+      - name: Tóm tắt
+        if: always()
+        run: |
+          {
+            echo "### Làm mới dữ liệu 6/55"
+            echo ""
+            echo "| | Trước | Sau |"
+            echo "|---|---|---|"
+            echo "| Kỳ cuối | ${{ steps.truoc.outputs.ky_cuoi }} | ${{ steps.sau.outputs.ky_cuoi }} |"
+            echo "| Số kỳ trong kho | ${{ steps.truoc.outputs.so_ky }} | ${{ steps.sau.outputs.so_ky }} |"
+            echo ""
+            echo "Trang web: https://chinhnhpti013.github.io/VLgame/"
+            echo ""
+            echo "Dashboard Artifact **không** được workflow này cập nhật — nó cần làm bằng tay."
+          } >> "$GITHUB_STEP_SUMMARY"

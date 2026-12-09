@@ -72,6 +72,38 @@ header{border-bottom:1px solid var(--line); background:var(--bg2)}
 .state .k{color:var(--tx3)}
 .cho-0{color:var(--ok)} .cho-n{color:var(--warn); font-weight:700}
 
+/* ---------- panel làm mới ---------- */
+.refresh{
+  margin:14px 0 0; padding:14px 16px; border-radius:var(--r);
+  background:var(--bg2); border:1px solid var(--line); border-left:3px solid var(--acc);
+  display:grid; grid-template-columns:1fr auto; gap:12px 18px; align-items:center;
+}
+.refresh.cu{border-left-color:var(--warn)}
+.refresh .rf-h{font-weight:650; font-size:.95rem}
+.refresh p{margin:.25em 0; max-width:72ch}
+.rf-btns{display:flex; flex-wrap:wrap; gap:8px; justify-self:end}
+.btn{
+  appearance:none; font:inherit; font-size:.86rem; font-weight:600;
+  padding:8px 14px; border-radius:8px; cursor:pointer; white-space:nowrap;
+  border:1px solid var(--line2); background:var(--bg3); color:var(--tx);
+  text-decoration:none; display:inline-block;
+}
+.btn:hover{border-color:var(--acc); color:var(--acc)}
+.btn.primary{background:var(--acc); border-color:var(--acc); color:#fff}
+.btn.primary:hover{filter:brightness(1.08); color:#fff}
+.rf-full{grid-column:1/-1}
+.rf-full details{font-size:.82rem; color:var(--tx2)}
+.rf-full summary{cursor:pointer; color:var(--acc)}
+.rf-full pre{
+  margin:8px 0 0; padding:10px 12px; overflow:auto;
+  background:var(--bg3); border:1px solid var(--line); border-radius:8px;
+  font-family:var(--mono); font-size:.78rem; line-height:1.5; color:var(--tx);
+}
+@media (max-width:700px){
+  .refresh{grid-template-columns:1fr}
+  .rf-btns{justify-self:start}
+}
+
 /* ---------- KPI ---------- */
 .kpis{
   display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
@@ -218,6 +250,41 @@ footer p{max-width:80ch}
     </div>
 
     <div class="state" id="state"><div class="k">đang tải dữ liệu…</div></div>
+
+    <div class="refresh" id="refresh">
+      <div>
+        <div class="rf-h">Làm mới dữ liệu</div>
+        <p class="sm sub" id="rf-trangthai">&nbsp;</p>
+      </div>
+      <div class="rf-btns">
+        <a class="btn primary" id="rf-run" target="_blank" rel="noopener"
+           href="https://github.com/chinhnhpti013/VLgame/actions/workflows/capnhat.yml">Làm mới dữ liệu →</a>
+        <button class="btn" id="rf-copy" type="button">
+          <span class="rf-s1">Sao chép lệnh chạy ở máy</span>
+          <span class="rf-s2" hidden>Đã sao chép ✓</span>
+          <span class="rf-s3" hidden>Không sao chép được — chọn tay bên dưới</span>
+        </button>
+      </div>
+      <div class="rf-full">
+        <details id="rf-chitiet">
+          <summary>Nút này làm gì, và vì sao không phải một cú bấm</summary>
+          <p>Trang này là file tĩnh trên GitHub Pages. Một nút trong trang <strong>không thể</strong>
+             tự tải dữ liệu từ vietlott: trình duyệt chặn vì vietlott không cho phép đọc kết quả
+             từ tên miền khác (CORS), và trang tĩnh cũng không ghi được vào repo — muốn ghi phải
+             có token GitHub, mà token nhúng trong trang công khai thì ai cũng lấy được.</p>
+          <p>Nên việc tải và tính lại chạy trên máy của GitHub, bằng workflow
+             <code>.github/workflows/capnhat.yml</code>. Nút trên mở đúng trang workflow đó; ở đó
+             bấm <strong>Run workflow</strong> một lần nữa để xác nhận. Workflow tải các kỳ còn
+             thiếu, chạy lại toàn bộ phân tích, commit dữ liệu mới, và trang này tự cập nhật sau
+             khoảng một phút. Tổng cộng 10–20 phút, bạn không phải ngồi chờ.</p>
+          <p>Workflow cũng <strong>tự chạy</strong> 19:30 giờ VN các ngày Thứ Ba, Thứ Năm và Thứ
+             Bảy, sau giờ quay 18:00. Bình thường bạn không cần bấm gì cả.</p>
+          <p>Muốn chạy ở máy mình thì ba lệnh này, chỉ cần Python 3:</p>
+          <pre id="rf-lenh">&nbsp;</pre>
+        </details>
+      </div>
+    </div>
+
     <div class="kpis" id="kpis"></div>
   </div>
 </header>
@@ -612,6 +679,35 @@ function ve(D){
   mucSt("kỳ mới nhất", cuoi.ky+" · "+ngayVN(cuoi.ngay));
   mucSt("kỳ tiếp theo", kyTT+" · "+thuCua(ngayTT)+" "+ngayVN(ngayTT));
   mucSt("kỳ đã quay mà trang chưa có", String(cho), cho>0 ? "cho-n" : "cho-0");
+
+  /* ---------- panel làm mới ---------- */
+  var LENH = [
+    "python .claude/skills/power655/scripts/refresh_655.py --out out",
+    "python scripts/lam_trang.py",
+    "git add -A && git commit -m \"Làm mới dữ liệu sau kỳ " + kyTT + "\" && git push"
+  ].join("\n");
+  $("#rf-lenh").textContent = LENH;
+  $("#rf-trangthai").textContent = cho === 0
+    ? "Trang đang hiển thị đến kỳ "+cuoi.ky+" ("+ngayVN(cuoi.ngay)+"), là kỳ mới nhất đã quay. "+
+      "Kỳ tiếp theo là "+kyTT+", "+thuCua(ngayTT)+" "+ngayVN(ngayTT)+"."
+    : "Đã có "+cho+" kỳ quay mà trang chưa hiển thị. Trang đang dừng ở kỳ "+cuoi.ky+
+      " ("+ngayVN(cuoi.ngay)+").";
+  if(cho > 0) $("#refresh").className = "refresh cu";
+
+  $("#rf-copy").addEventListener("click", function(){
+    function hien(cls){
+      ["rf-s1","rf-s2","rf-s3"].forEach(function(c){
+        var e = document.querySelector("#rf-copy ."+c);
+        if(e) e.hidden = (c !== cls);
+      });
+    }
+    function thatBai(){ hien("rf-s3"); $("#rf-chitiet").open = true; }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(LENH).then(function(){ hien("rf-s2"); }, thatBai);
+      } else { thatBai(); }
+    }catch(e){ thatBai(); }
+  });
 
   /* ---------- KPI ---------- */
   var lech = ql.filter(function(r){ return Math.abs(r.z) >= 2; });

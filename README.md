@@ -55,6 +55,41 @@ Mọi seed ngẫu nhiên đều cố định (42 / 7 / 11), nên cùng dữ li�
 liệu ra. Không có chúng thì số liệu nhảy mỗi lần chạy và không ai phân biệt được
 kỳ mới với nhiễu.
 
+## Tự cập nhật bằng GitHub Actions
+
+`.github/workflows/capnhat.yml` chạy đúng việc đó trên máy của GitHub:
+
+- **tự động** 19:30 giờ VN các ngày Thứ Ba / Thứ Năm / Thứ Bảy, sau giờ quay 18:00
+- **bằng tay** ở [tab Actions](../../actions/workflows/capnhat.yml) → *Run workflow*,
+  hoặc bấm nút "Làm mới dữ liệu" trên trang web (nút đó mở đúng trang này)
+
+Workflow tải các kỳ còn thiếu, chạy lại toàn bộ phân tích, commit
+`data/kho_ky_quay.json` + `docs/data/`, rồi Pages tự dựng lại trang sau khoảng một
+phút. Nếu không có kỳ mới, nó không commit gì.
+
+Hai thứ phải đúng để nó chạy được:
+
+1. **Settings → Actions → General → Workflow permissions** phải là
+   *Read and write permissions*, nếu không bước commit sẽ đỏ.
+2. Runner của GitHub phải ra được vietlott.vn.
+
+### Nếu bị chặn
+
+Bước "Tải và tính lại" đỏ với lỗi kết nối nghĩa là Cloudflare của vietlott không
+cho IP datacenter của GitHub đi qua. Đây là rào đã từng chặn một routine cloud
+trước đây, ở một môi trường khác. Khi đó:
+
+- chạy `refresh_655.py` ở máy nhà rồi push `data/kho_ky_quay.json`
+- workflow vẫn dùng được với input **offline** (*Run workflow* → bật `offline`):
+  nó tính lại từ kho đã push và dựng `docs/data/`, không gọi mạng
+
+Một lưu ý về lịch: GitHub có thể hoãn `schedule` vài phút đến vài chục phút vào
+giờ cao điểm, và tự tắt workflow theo lịch nếu repo không có hoạt động nào trong
+60 ngày. Bỏ một kỳ không mất gì — lần chạy sau tải bù hết, vì `fetch()` chỉ dừng
+khi gặp một trang không còn kỳ mới.
+
+Workflow này **không** cập nhật dashboard Artifact. Nó cần làm bằng tay.
+
 ## Dữ liệu sinh ra
 
 13 file JSON + 1 CSV trong `out/`:
@@ -134,6 +169,7 @@ README.md
   references/quy-luat.md        45 quy luật và phương pháp thống kê
   references/thuat-toan.md      12 thuật toán dự báo và cách đánh giá
   references/dashboard.md       cấu trúc dashboard và cách cập nhật
+.github/workflows/capnhat.yml    workflow tự cập nhật dữ liệu
 scripts/lam_trang.py            out/ -> docs/data/
 docs/                           trang web tĩnh (GitHub Pages)
   index.html
